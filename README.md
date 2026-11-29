@@ -42,9 +42,10 @@ including their limitations and open questions:
 Key observations so far:
 
 - **LLM judge vs. human assessment (R120).** A local Qwen3-4B judge rated 2,389
-  question–record pairs. On an interim, partial sample of 89 pairs from a blinded
-  human review, binary agreement was 67% (58 of 87) and weighted Cohen's kappa was
-  0.29 linear / 0.42 quadratic. These figures describe the judge, not the
+  question–record pairs. An interim, partial blinded human review covered 89 pairs;
+  denominators differ by metric because some review fields were left blank. Binary
+  agreement was 67% (58 of 87) and weighted Cohen's kappa was 0.29 linear / 0.42
+  quadratic. These figures describe the judge, not the
   retrievers, and do not validate it as a substitute for human judgments.
 - **Retrieval baselines (B1).** BM25, MiniLM and hybrid (RRF) retrieval were run on a
   four-book technical corpus (2,043 searchable records) with a draft golden set and a
