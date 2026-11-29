@@ -251,6 +251,18 @@ every investigation still needs separate approval.
 
 ### 3. Embedding model alternatives
 
+> **Note (29 November 2026).** Under
+> [RD-001](research/decisions.md#rd-001-establish-research-as-an-independent-workstream),
+> the embedding comparison is organized as an independent research
+> investigation. Readiness steps 1–10 below remain engineering preparation.
+> The hypothesis, controlled experiment and acceptance criteria in this
+> section are historical engineering planning and are preserved as written;
+> they are not an approved research hypothesis or protocol. No research
+> hypothesis or experimental design for the comparison is approved yet. The
+> related open question is
+> [RQ-004](research/questions.md#rq-004-information-loss-and-representation-reliability)
+> (`proposed`).
+
 - **Status:** next technical work block, *Embedding Comparison Readiness*,
   within the phase *Make a Technical PDF a Trustworthy Source*. Planned; no
   code, model download or run has started.

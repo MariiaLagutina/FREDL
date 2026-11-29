@@ -4,6 +4,17 @@
 > counts only: no question text, book passages, model answers, book titles,
 > page numbers, case identifiers, private paths or private fingerprints.
 > Observations marked as assistant checks are not human judgments.
+>
+> *Terminology note (29 November 2026):* "assistant check" and "assistant
+> observation" are the original labels of these records and are kept. They
+> denote checks made during analysis with a language-model tool, before
+> [PD-009](product-decisions.md#pd-009-evaluate-without-mandatory-manual-annotation)
+> defined evidence classes. They are not human judgments. The available
+> records do not identify a named, pinned model, so their documented
+> provenance is insufficient to classify them as *model judgments* under
+> PD-009. No retrospective classification has been established. They keep
+> their original labels, provenance, limitations and status as unverified
+> observations awaiting verification.
 
 Contents:
 
