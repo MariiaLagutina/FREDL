@@ -36,6 +36,8 @@ including their limitations and open questions:
 - **[PDF evaluation design](docs/pdf-evaluation.md)** — evaluation contracts, metric
   policies and the blind human-review workflow.
 - **[Inference performance diagnostics](docs/inference-performance-diagnostics.md)**
+- **[Research workstream](docs/research/README.md)** — research questions,
+  findings, decisions and record conventions.
 
 Key observations so far:
 
