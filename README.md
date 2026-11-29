@@ -1,5 +1,8 @@
 # FREDL
 
+FREDL is a local, evidence-based retrieval system and a research testbed for the
+reliability of retrieval evaluation and LLM-based judgements.
+
 **FREDL helps you return not only to what you read, but to why it mattered.**
 
 FREDL is an AI-assisted learning system for technical, scientific, and
@@ -21,6 +24,40 @@ application.
 > establish retrieval or answer quality. A manual prototype is in founder-led
 > testing. The production frontend and personal learning memory are not
 > implemented. See [Current Project State](#current-project-state).
+
+## Research record
+
+Beyond the product, FREDL is a testbed for a research question: **when can we trust
+retrieval results and the way we evaluate them?** All experiments are documented,
+including their limitations and open questions:
+
+- **[PDF retrieval experiments](docs/pdf-retrieval-experiments.md)** — research journal
+  with configurations, procedures, results and failure analyses.
+- **[PDF evaluation design](docs/pdf-evaluation.md)** — evaluation contracts, metric
+  policies and the blind human-review workflow.
+- **[Inference performance diagnostics](docs/inference-performance-diagnostics.md)**
+
+Key observations so far:
+
+- **LLM judge vs. human assessment (R120).** A local Qwen3-4B judge rated 2,389
+  question–record pairs. On an interim, partial sample of 89 pairs from a blinded
+  human review, binary agreement was 67% (58 of 87) and weighted Cohen's kappa was
+  0.29 linear / 0.42 quadratic. These figures describe the judge, not the
+  retrievers, and do not validate it as a substitute for human judgments.
+- **Retrieval baselines (B1).** BM25, MiniLM and hybrid (RRF) retrieval were run on a
+  four-book technical corpus (2,043 searchable records) with a draft golden set and a
+  blind judgment pool. A judged baseline is not yet computed, so no retrieval-quality
+  metric is claimed.
+- **Diagnostics.** 66% of searchable records exceed MiniLM's configured 256-token
+  limit, so most semantic embeddings ignore the end of their record, and equal-weight
+  RRF does not always preserve a strong lexical hit.
+- **Grounded answering (B1-2).** In a six-question smoke test, a local Qwen3-4B model
+  answered a multi-book question from prior knowledge when evidence was missing
+  instead of abstaining, and answered an ambiguous question for one meaning instead
+  of asking for clarification.
+
+Status: early research and development. Results are provisional and are reported with
+their limitations.
 
 ## Why FREDL
 

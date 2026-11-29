@@ -5,6 +5,16 @@
 > page numbers, case identifiers, private paths or private fingerprints.
 > Observations marked as assistant checks are not human judgments.
 
+Contents:
+
+- [B1: multi-book retrieval baseline](#b1-multi-book-retrieval-baseline-16-october-2026)
+- [B1-2: Qwen3-4B grounded-answer smoke test](#b1-2-qwen3-4b-grounded-answer-smoke-test-16-october-2026)
+- [B1-3: Qwen3-4B with Hybrid top-5 versus top-10](#b1-3-qwen3-4b-with-hybrid-top-5-versus-top-10-16-october-2026)
+- [M2-A: Phi-4-mini compatibility smoke](#m2-a-phi-4-mini-compatibility-smoke-17-october-2026)
+- [M2-B: controlled comparison preparation](#m2-b-controlled-comparison-preparation-17-october-2026)
+- [M2-B: controlled comparison execution](#m2-b-controlled-comparison-execution-17-october-2026)
+- [R120: 120-question retrieval pool and local model judge](#r120-120-question-retrieval-pool-and-local-model-judge-18-october-2026)
+
 ## B1: multi-book retrieval baseline (16 October 2026)
 
 ### Purpose and success criteria
