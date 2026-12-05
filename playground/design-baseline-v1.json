@@ -1,0 +1,20 @@
+{
+  "mascotSize": 171,
+  "wordmarkSize": 40,
+  "wordmarkWeight": 700,
+  "wordmarkLetterSpacing": 1,
+  "mascotWordmarkGap": 5,
+  "sidebarWidth": 264,
+  "pageHeadingSize": 28,
+  "sectionHeadingSize": 22,
+  "eyebrowSize": 12,
+  "eyebrowWeight": 800,
+  "eyebrowLetterSpacing": 1.4,
+  "thoughtSize": 17,
+  "cardPadding": 20,
+  "cardGap": 16,
+  "navFontSize": 22,
+  "navFontWeight": 600,
+  "navPaddingY": 10,
+  "navGap": 6
+}
