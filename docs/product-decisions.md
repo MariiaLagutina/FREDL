@@ -617,3 +617,56 @@ with a dated note, not removed.
 Revisit if a decision cannot responsibly be made without validated relevance,
 for example before presenting retrieval quality to other users, or if a
 cheaper source of human judgments becomes available.
+
+## PD-011: Build the visual playground as an independent React, TypeScript and Vite application
+
+**Recorded:** 5 December 2026
+**Status:** approved direction; the playground is bootstrapped, and the
+interface is not implemented
+
+### Context
+
+The colour palette, brand lockup and typography in `docs/design/` need to be
+evaluated in a real browser before the production frontend is designed. The
+manual prototype tests product hypotheses. It is not a foundation for frontend
+code. The repository previously contained no JavaScript tooling. A browser
+evaluation must not depend on the Python backend or on private library data.
+
+### Decision
+
+- The visual playground uses React, strict TypeScript and Vite.
+- npm is the package manager, and its lockfile is committed.
+- The playground lives in an independent root-level `playground/` directory.
+  It has no dependency on the Python backend.
+- The playground uses synthetic data only.
+- GitHub Pages is the future public demo target. The base path is
+  configurable, and deployment is a separate step.
+- Fonts are hosted locally through Fontsource variable packages for Libre
+  Baskerville, Lora and Inter. No third-party font service is used at runtime.
+- Lora is the Cyrillic fallback for Libre Baskerville, which has no Cyrillic
+  glyphs.
+- The playground is not the production frontend. This decision does not choose
+  the production frontend architecture.
+
+### Evidence
+
+Node.js 22 meets the requirements of the current Vite release. Libre
+Baskerville's published font files contain no Cyrillic code points. Lora and
+Inter cover Latin, extended Latin and Cyrillic. All three fonts are licensed
+under the SIL Open Font License 1.1.
+
+### Consequences
+
+- `playground/node_modules/` and `playground/dist/` are ignored by Git.
+- Font licence texts are shipped with the playground build.
+- Before public deployment, the Reserved Font Name conditions for Libre
+  Baskerville and Lora, and the notices for bundled third-party code, must be
+  reviewed. The font blockers, including a licence-notice discrepancy for
+  Libre Baskerville, are listed under "Public deployment blockers" in
+  [Typography](design/typography.md#public-deployment-blockers).
+- Python CI does not build or check the playground.
+
+### Revisit when
+
+Revisit when the production frontend architecture is chosen, when the
+playground needs backend data, or before the first public deployment.

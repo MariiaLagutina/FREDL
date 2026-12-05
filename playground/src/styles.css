@@ -1,0 +1,28 @@
+/* Minimal startup styles. Colours from docs/design/colour-palette.md. */
+
+:root {
+  /* Libre Baskerville has no Cyrillic glyphs; Lora is the approved fallback. */
+  --font-brand: 'Libre Baskerville Variable', 'Lora Variable', serif;
+  --font-reading: 'Lora Variable', serif;
+  --font-ui: 'Inter Variable', system-ui, sans-serif;
+
+  background-color: #faf6ec;
+  color: #163b60;
+  font-family: var(--font-ui);
+}
+
+body {
+  margin: 0;
+}
+
+.startup {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+}
+
+.wordmark {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-weight: 700;
+}
