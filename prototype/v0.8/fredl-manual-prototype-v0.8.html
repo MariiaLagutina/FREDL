@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FREDL — manual prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F1EA; --shell:#FBF9F5; --side:#F1ECE3; --ink:#1E3440; --text:#2E3B40; --muted:#667276;
+  --line:#E6DFD3; --teal:#3E7E80; --teal-soft:#DCE8E6; --sage:#E4EDEA; --coral:#E8836B; --warn:#B4643F;
+  --track:#E7E2D9; --focus:#3E7E80;
+  --serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans:"Lato", "Helvetica Neue", Arial, sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#171E21; --shell:#1F272B; --side:#1B2326; --ink:#EDE7DC; --text:#DCD6CB; --muted:#9AA5A8;
+    --line:#2F3A3E; --teal:#7DB5B3; --teal-soft:#2A3B3C; --sage:#253335; --coral:#E8937D; --warn:#E0A07F;
+    --track:#303B3F; --focus:#7DB5B3; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171E21; --shell:#1F272B; --side:#1B2326; --ink:#EDE7DC; --text:#DCD6CB; --muted:#9AA5A8;
+  --line:#2F3A3E; --teal:#7DB5B3; --teal-soft:#2A3B3C; --sage:#253335; --coral:#E8937D; --warn:#E0A07F;
+  --track:#303B3F; --focus:#7DB5B3; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+.ver{font-family:var(--sans);font-size:11px;color:var(--muted);margin:14px 0 0;text-align:right}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--serif);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+.page{max-width:1320px;margin:0 auto;padding:28px 24px 40px}
+.masthead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 8px 18px}
+.brand{font-family:var(--sans);font-weight:900;letter-spacing:.14em;font-size:13px;color:var(--ink)}
+.tagline{font-family:var(--sans);font-size:14px;color:var(--muted);margin:0}
+
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr) 330px;background:var(--shell);border-radius:36px;overflow:hidden;border:1px solid var(--line);min-height:640px}
+.side{background:var(--side);padding:28px 16px;display:flex;flex-direction:column;gap:4px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:left;font-size:16px;color:var(--text)}
+.nav button:hover{background:color-mix(in srgb,var(--teal-soft) 55%,transparent)}
+.nav button[aria-current="page"]{background:var(--teal-soft);color:var(--ink)}
+.nav svg{width:20px;height:20px;flex:none;stroke:var(--ink);fill:none;stroke-width:1.6}
+.count{margin-left:auto;font-family:var(--sans);font-size:12px;font-weight:700;background:var(--coral);color:#fff;border-radius:999px;padding:1px 8px}
+.sync{margin-top:auto;font-family:var(--sans);font-size:12px;color:var(--muted);padding:12px 14px 0}
+
+.main{padding:32px 32px 40px;min-width:0}
+.rail{border-left:1px solid var(--line);padding:32px 26px;display:flex;flex-direction:column;gap:28px;min-width:0}
+h1,h2,h3{color:var(--ink);font-weight:500;margin:0}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:26px;line-height:1.2}
+h3{font-size:19px;line-height:1.3}
+.head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:15px;margin:6px 0 0;max-width:60ch}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--teal);background:var(--teal);color:var(--shell);padding:8px 16px;border-radius:999px;cursor:pointer;font-family:var(--sans);font-size:14px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn.quiet{background:transparent;border-color:var(--line);color:var(--text);font-weight:400}
+.btn:hover{filter:brightness(1.05)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.link{border:0;background:none;color:var(--teal);cursor:pointer;padding:0;font-family:var(--sans);font-size:14px;font-weight:700}
+
+/* covers */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 22px}
+.book{border:0;background:none;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px}
+.cover{position:relative;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;overflow:hidden;padding:18px 16px;display:flex;flex-direction:column;box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 22px -14px rgba(30,52,64,.55)}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:rgba(0,0,0,.12)}
+.cover .ct{position:relative;font-size:21px;line-height:1.12;font-weight:500}
+.cover .ca{position:relative;margin-top:10px;font-family:var(--sans);font-size:10px;letter-spacing:.14em;opacity:.8}
+.cover .art{position:absolute;left:0;right:0;bottom:0;height:42%}
+.p0{background:linear-gradient(#F4E6D6,#EFC9AE);color:#243844}.p0 .art{background:radial-gradient(circle at 70% 20%,#EE8F6E 0 13%,transparent 14%),linear-gradient(170deg,transparent 30%,#50707A 31% 55%,#2C4A55 56%)}
+.p1{background:#F1EEE4;color:#243844}.p1 .art{background:radial-gradient(ellipse at 50% 25%,#5F7A52 0 22%,transparent 23%),linear-gradient(#0000 60%,#A9B98E 61%)}
+.p2{background:#244B4F;color:#EEF2EF}.p2 .art{background:linear-gradient(115deg,transparent 45%,#3B6468 46% 70%,#6B8B8C 71%)}
+.p3{background:linear-gradient(#E5ECEE,#C9D8DD);color:#1E3440}.p3 .art{background:linear-gradient(160deg,transparent 40%,#7A98A3 41% 60%,#4C6B78 61%)}
+.p4{background:#E9DDC8;color:#3A2E24}.p4 .art{background:radial-gradient(circle at 30% 30%,#C77E5C 0 12%,transparent 13%),linear-gradient(#0000 65%,#B89A74 66%)}
+.p5{background:#3A3F52;color:#F1ECE3}.p5 .art{background:radial-gradient(circle at 75% 35%,#E8C38A 0 9%,transparent 10%),linear-gradient(#0000 70%,#282C3A 71%)}
+.cover.add{background:none;border:1.5px dashed var(--line);box-shadow:none;align-items:center;justify-content:center;gap:6px;color:var(--teal)}.cover.add::before{display:none}.cover.add span{font-size:40px;line-height:1}.cover.add .al{font-size:16px}.addtile:hover .cover.add{border-color:var(--teal)}
+.btitle{font-size:17px;color:var(--ink);line-height:1.25}
+.progress{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.bar{flex:1;height:6px;border-radius:99px;background:var(--track);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:99px}
+
+/* notes */
+.stack{display:flex;flex-direction:column;gap:16px}
+.note{border:1px solid var(--line);border-radius:18px;padding:20px 22px;background:var(--shell)}
+.note.due{border-color:color-mix(in srgb,var(--coral) 45%,var(--line))}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.quote{position:relative;padding-left:30px;margin:12px 0;font-size:17px;color:var(--ink)}
+.quote::before{content:"\201C";position:absolute;left:0;top:-10px;font-size:46px;line-height:1;color:var(--coral);font-weight:600}
+.q{font-size:19px;color:var(--ink);font-weight:500;margin:10px 0 4px}
+.why{margin:0;color:var(--text)}
+.why b{font-weight:500;color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.tag{font-family:var(--sans);font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--sage);color:var(--ink)}
+.tag.c{background:color-mix(in srgb,var(--coral) 22%,transparent)}
+.history{margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted);list-style:none}
+.history li+li{margin-top:6px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:5px 14px;cursor:pointer;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-soft);color:var(--ink)}
+
+/* rail */
+.railhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mini{border-radius:16px;padding:16px 18px;background:var(--sage)}
+.mini+.mini{margin-top:12px}
+.mini .q{font-size:17px;margin:4px 0 8px}
+.mini .meta{font-size:13px}
+.empty{color:var(--muted);font-size:15px;margin:0}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px}
+.kpi{border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi .v{font-size:32px;color:var(--ink);line-height:1.1}
+.kpi .l{font-size:14px;color:var(--muted);margin-top:4px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:520px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted);font-size:14px}
+.hbar{display:inline-block;height:8px;border-radius:99px;background:var(--teal);vertical-align:middle;margin-right:8px}
+
+/* experiment */
+.criteria{display:grid;gap:14px;margin:18px 0}
+.crit{display:grid;grid-template-columns:minmax(0,1fr) 110px 120px;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}
+.crit label{font-size:16px}
+.crit small{display:block;color:var(--muted);font-size:13px}
+.met{font-family:var(--sans);font-size:13px;font-weight:700}
+.met.y{color:var(--teal)}.met.n{color:var(--warn)}
+
+/* forms */
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;background:var(--shell);color:var(--text);width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px)}
+dialog::backdrop{background:rgba(20,30,34,.45)}
+.dlg{padding:26px 26px 22px;overflow-y:auto;max-height:calc(100dvh - 50px)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.field span{font-size:14px;color:var(--muted)}
+input[type=text],input[type=number],input[type=date],select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.choice:has(input:checked){border-color:var(--teal);background:var(--teal-soft)}
+.choice input{margin-top:5px;accent-color:var(--teal)}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
+.error{color:var(--warn);font-size:14px;margin:10px 0 0;min-height:1em}
+.reacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.react{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:none;text-align:left;cursor:pointer;font-size:15px;line-height:1.3}
+.react small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.react:hover{border-color:var(--teal)}
+.react[aria-pressed="true"]{border-color:var(--teal);background:var(--teal-soft)}
+.section-label{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px}
+.tl{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 14px 12px;font-size:15px}
+.tl li::before{content:"";position:absolute;left:-23px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--shell);border:2px solid var(--teal)}
+.tl li.born::before{background:var(--coral);border-color:var(--coral)}
+.tl .d{font-family:var(--sans);font-size:12px;color:var(--muted)}
+.tl .t{color:var(--text);white-space:pre-wrap}
+.kid{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:none;cursor:pointer;margin-top:8px;color:var(--ink)}
+.kid:hover{border-color:var(--teal)}
+.qbtn{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.qbtn:hover{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+@media (max-width:760px){.reacts{grid-template-columns:1fr}}
+.note-in-dialog{background:var(--sage);border-radius:14px;padding:14px 16px;margin-top:14px}
+
+@media (max-width:1100px){
+  .shell{grid-template-columns:210px minmax(0,1fr)}
+  .rail{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .page{padding:14px 10px 28px}
+  .shell{grid-template-columns:1fr;border-radius:24px}
+  .side{padding:12px;overflow-x:auto}
+  .nav{flex-direction:row}
+  .nav button{white-space:nowrap;padding:8px 12px}
+  .sync{display:none}
+  .main{padding:22px 18px 30px}
+  .rail{grid-template-columns:1fr;padding:22px 18px}
+  h1{font-size:28px}
+  .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+  .crit{grid-template-columns:1fr 90px}
+  .crit .met{grid-column:1/-1}
+  .two{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <span class="brand">FREDL</span>
+    <p class="tagline">Manual prototype: does returning to my own questions help me?</p>
+  </header>
+
+  <div class="shell">
+    <aside class="side">
+      <nav class="nav" aria-label="Sections">
+        <button data-view="library"><svg viewBox="0 0 24 24"><path d="M4 20V5M8 20V4M12 20V7M16 20l3-13"/><path d="M3 20h18"/></svg>Books</button>
+        <button data-view="notes"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved passages</button>
+        <button data-view="queue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Return later<span class="count" id="dueCount" hidden></span></button>
+        <button data-view="stats"><svg viewBox="0 0 24 24"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>Reading stats</button>
+        <button data-view="experiment"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Experiment</button>
+      </nav>
+      <div class="sync" id="sync" aria-live="polite">Loading…</div>
+      <div class="sync" style="margin-top:0;padding-top:4px">Version 0.8</div>
+    </aside>
+
+    <main class="main" id="main" tabindex="-1"></main>
+    <aside class="rail" id="rail" aria-label="Due and open questions"></aside>
+  </div>
+</div>
+
+<!-- Book dialog -->
+<dialog id="bookDlg" aria-labelledby="bookDlgTitle">
+  <form class="dlg" id="bookForm" novalidate>
+    <h2 id="bookDlgTitle">Add a book</h2>
+    <label class="field"><span>Title</span><input type="text" name="title" required maxlength="140"></label>
+    <label class="field"><span>Author</span><input type="text" name="author" maxlength="120"></label>
+    <div class="two">
+      <label class="field"><span>Pages in total</span><input type="number" name="pages" min="1" max="5000"></label>
+      <label class="field"><span>Current page</span><input type="number" name="current" min="0" max="5000" value="0"></label>
+    </div>
+    <div id="bookNotes"></div>
+    <p class="error" id="bookErr"></p>
+    <div class="actions">
+      <button type="button" class="btn quiet" id="bookDelete" hidden>Delete book</button>
+      <button type="button" class="btn ghost" id="bookAddNote" hidden>Add a note</button>
+      <button type="button" class="btn quiet" data-close>Cancel</button>
+      <button type="button" class="btn" id="bookSave">Save book</button>
+    </div>
+    <p class="ver">Version 0.8</p>
+  </form>
+</dialog>
+
+<!-- Note dialog -->
+<dialog id="noteDlg" aria-labelledby="noteDlgTitle">
+  <form class="dlg" id="noteForm" novalidate>
+    <h2 id="noteDlgTitle">Save a passage</h2>
+    <p class="sub">What matters most is the question and why you want to come back to it.</p>
+    <div class="two">
+      <label class="field"><span>Book</span><select name="bookId" required></select></label>
+      <label class="field"><span>Page</span><input type="number" name="page" min="0" max="5000"></label>
+    </div>
+    <label class="field"><span>Passage (optional)</span><textarea name="passage" maxlength="2000" placeholder="Copy the key sentence, or leave empty"></textarea></label>
+    <label class="field"><span>My question</span><textarea name="question" required maxlength="600" placeholder="What I still don’t understand, or want to try"></textarea></label>
+    <label class="field"><span>Why I want to come back</span><textarea name="why" maxlength="600" placeholder="For example: I need this for the RAG evaluation"></textarea></label>
+    <label class="field"><span>Show it to me again in</span>
+      <select name="interval">
+        <option value="3">3 days</option><option value="7">7 days</option><option value="10" selected>10 days</option><option value="14">14 days</option><option value="21">21 days</option>
+      </select>
+    </label>
+    <p class="error" id="noteErr"></p>
+    <div class="actions">
+      <button type="button" class="btn quiet" id="noteDelete" hidden>Delete note</button>
+      <button type="button" class="btn quiet" data-close>Cancel</button>
+      <button type="button" class="btn" id="noteSave">Save passage</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Note card dialog (return + history) -->
+<dialog id="retDlg" aria-labelledby="cardQ">
+  <div class="dlg" id="cardBody"></div>
+</dialog>
+
+<!-- Confirm dialog -->
+<dialog id="askDlg" aria-labelledby="askMsg">
+  <div class="dlg">
+    <h3 id="askMsg"></h3>
+    <label class="field" id="askInWrap" hidden><span>Reason</span><textarea id="askIn" maxlength="300"></textarea></label>
+    <div class="actions"><button type="button" class="btn quiet" id="askNo">Cancel</button><button type="button" class="btn" id="askYes">OK</button></div>
+  </div>
+</dialog>
+
+<!-- Export dialog -->
+<dialog id="expDlg" aria-labelledby="expTitle">
+  <div class="dlg">
+    <h2 id="expTitle">Data as JSON</h2>
+    <p class="sub">Copy this into your decision log or keep it as a backup.</p>
+    <textarea id="expText" readonly style="min-height:260px;font-size:13px"></textarea>
+    <div class="actions"><button type="button" class="btn quiet" data-close>Close</button><button type="button" class="btn" id="expCopy">Copy</button></div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+window.addEventListener("error",function(e){ showErr("Something went wrong: "+(e.message||"unknown error")+". Send a screenshot of this message."); });
+window.addEventListener("unhandledrejection",function(e){ var m=e.reason&&(e.reason.message||e.reason.code); showErr("Something went wrong: "+(m||"unknown error")+". Send a screenshot of this message."); });
+function showErr(t){ var ids=["bookErr","noteErr","cardErr"]; for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el&&el.closest("dialog").open){ el.textContent=t; return; } } var s=document.getElementById("sync"); if(s) s.textContent=t; }
+var LS_KEY = "fredl-proto-v1";
+var PALETTES = 6;
+
+function today(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function addDays(s,n){ var p=s.split("-").map(Number); var d=new Date(p[0],p[1]-1,p[2]+n); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function diffDays(a,b){ var pa=a.split("-").map(Number), pb=b.split("-").map(Number); return Math.round((new Date(pb[0],pb[1]-1,pb[2]) - new Date(pa[0],pa[1]-1,pa[2]))/86400000); }
+function fmt(s){ if(!s) return ""; var p=s.split("-").map(Number); return new Date(p[0],p[1]-1,p[2]).toLocaleDateString("en-GB",{day:"numeric",month:"short"}); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+
+function blank(){
+  return { version:1, books:[], notes:[],
+    experiment:{ start:today(), weeks:3, locked:false, lockedAt:null, changes:[],
+      hypothesis:"Coming back to my own open questions after 7–14 days is useful to me, not just to random facts from the book.",
+      reminder:"", criteria:{ alive:60, action:40, self:3 } } };
+}
+var S = blank();
+var view = "library";
+var noteFilter = "open";
+
+/* ---------- persistence ---------- */
+var db=null, docRef=null, saveTimer=null, saving=false, pending=false, mode="local";
+function setSync(t){ document.getElementById("sync").textContent=t; }
+function readLocal(){ try{ var r=localStorage.getItem(LS_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } }
+function writeLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){} }
+function normalize(x){
+  var b=blank(); if(!x||typeof x!=="object") return b;
+  x=JSON.parse(JSON.stringify(x)); /* snapshots from the store are frozen; work on a mutable copy */
+  b.books=Array.isArray(x.books)?x.books:[]; b.notes=(Array.isArray(x.notes)?x.notes:[]).map(function(n){ n.returns=n.returns||[]; n.entries=n.entries||[]; return n; }); b.savedAt=+x.savedAt||0;
+  if(x.experiment&&typeof x.experiment==="object"){ Object.assign(b.experiment,x.experiment); b.experiment.criteria=Object.assign({},blank().experiment.criteria,x.experiment.criteria||{}); if(!Array.isArray(b.experiment.changes)) b.experiment.changes=[]; }
+  return b;
+}
+function persist(){
+  S.savedAt=Date.now();
+  writeLocal();
+  if(!docRef){ setSync(mode==="local"?"Saved in this browser only":"Saved"); return; }
+  clearTimeout(saveTimer); setSync("Saving…");
+  saveTimer=setTimeout(flush,600);
+}
+function flush(){
+  if(saving){ pending=true; return; }
+  saving=true;
+  docRef.set(JSON.parse(JSON.stringify(S))).then(function(){
+    saving=false; setSync("Saved to your account");
+    if(pending){ pending=false; flush(); }
+  }).catch(function(e){
+    saving=false;
+    if(e&&e.code==="unavailable"){ setTimeout(flush,1500+Math.random()*1000); setSync("Retrying save…"); }
+    else { docRef=null; mode="local"; setSync("Saved in this browser only"); }
+  });
+}
+function pull(){
+  if(!docRef||saving||saveTimer&&pendingTimer()) return;
+  docRef.get().then(function(snap){ if(snap.exists){ var r=normalize(snap.data()); if(r.savedAt>(S.savedAt||0)){ S=r; writeLocal(); render(); } } }).catch(function(){});
+}
+function pendingTimer(){ return document.getElementById("sync").textContent==="Saving…"; }
+
+function initStore(){
+  var local=readLocal(); if(local){ S=normalize(local); }
+  setSync("Saved in this browser only");
+  render();
+  if(!window.claude||typeof window.claude.use!=="function") return;
+  Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function(r){
+    db=r[0]; var user=r[1];
+    if(!db||!user) return;
+    return user.id().then(function(id){
+      if(!id) return;
+      docRef=db.doc("data/users/"+id+"/fredl");
+      return docRef.get().then(function(snap){
+        mode="db";
+        var remote=snap.exists?normalize(snap.data()):null;
+        if(remote && (!local || remote.savedAt>=(S.savedAt||0))){ S=remote; writeLocal(); render(); setSync("Saved to your account"); }
+        else if(local){ flush(); }
+        else setSync("Saved to your account");
+      });
+    });
+  }).catch(function(){ docRef=null; mode="local"; setSync("Saved in this browser only"); });
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") pull(); });
+}
+
+/* ---------- derived ---------- */
+function book(id){ for(var i=0;i<S.books.length;i++) if(S.books[i].id===id) return S.books[i]; return null; }
+function note(id){ for(var i=0;i<S.notes.length;i++) if(S.notes[i].id===id) return S.notes[i]; return null; }
+function dueNotes(){ var t=today(); return S.notes.filter(function(n){return n.status==="open"&&n.nextDue<=t;}).sort(function(a,b){return a.nextDue<b.nextDue?-1:1;}); }
+function allReturns(){ var out=[]; S.notes.forEach(function(n){ (n.returns||[]).forEach(function(r){ out.push(Object.assign({noteId:n.id},r)); }); }); return out; }
+function stats(){
+  var rs=allReturns(), prompted=rs.filter(function(r){return r.kind==="prompted";}), self=rs.filter(function(r){return r.kind==="self";});
+  var alive=rs.filter(function(r){return r.state!=="dropped";}).length;
+  var acted=rs.filter(function(r){return r.actions&&r.actions.length;}).length;
+  var t=today();
+  var missed=S.notes.filter(function(n){return n.status==="open"&&diffDays(n.nextDue,t)>3;}).length;
+  return { notes:S.notes.length, returns:rs.length, prompted:prompted.length, self:self.length,
+    alivePct: rs.length?Math.round(alive/rs.length*100):null,
+    actionPct: rs.length?Math.round(acted/rs.length*100):null,
+    open:S.notes.filter(function(n){return n.status==="open";}).length, missed:missed };
+}
+
+/* ---------- rendering ---------- */
+var main=document.getElementById("main"), rail=document.getElementById("rail");
+
+function coverHTML(b){
+  return '<div class="cover p'+(b.palette%PALETTES)+'"><div class="ct">'+esc(b.title)+'</div>'+(b.author?'<div class="ca">'+esc(b.author).toUpperCase()+'</div>':'')+'<div class="art"></div></div>';
+}
+function progressHTML(b){
+  var cur=+b.current||0, tot=+b.pages||0;
+  var pct= tot? Math.min(100,Math.round(cur/tot*100)) : 0;
+  var label= !cur ? "Not started" : (tot && cur>=tot ? "Finished" : (tot? pct+"%" : "p. "+cur));
+  return '<div class="progress"><div class="bar"><i style="width:'+pct+'%"></i></div><span>'+label+'</span></div>';
+}
+function noteCard(n, opts){
+  opts=opts||{};
+  var b=book(n.bookId), t=today(), due=n.status==="open"&&n.nextDue<=t;
+  var status = n.status==="open" ? (due? '<span class="tag c">Due '+(n.nextDue===t?"today":"since "+fmt(n.nextDue))+'</span>' : '<span class="tag">Next '+fmt(n.nextDue)+'</span>')
+    : '<span class="tag">'+(n.status==="resolved"?"Answered":"Not interested anymore")+'</span>';
+  var parent=n.parentId?note(n.parentId):null, kids=children(n.id);
+  var h='<article class="note'+(due?' due':'')+'">';
+  h+='<div class="meta"><span>'+esc(b?b.title:"Unknown book")+(n.page?', p. '+esc(n.page):'')+'</span><span>Saved '+fmt(n.createdAt)+'</span></div>';
+  if(parent) h+='<div class="meta" style="margin-top:4px"><span>↳ Born from: '+esc(parent.question)+'</span></div>';
+  if(n.passage) h+='<p class="quote">'+esc(n.passage)+'</p>';
+  h+='<p class="q"><button class="qbtn" data-card="'+n.id+'">'+esc(n.question)+'</button></p>';
+  if(n.why) h+='<p class="why"><b>Why: </b>'+esc(n.why)+'</p>';
+  h+='<div class="row">'+status;
+  if(n.status==="open") h+= due ? '<button class="btn" data-return="'+n.id+'" data-kind="prompted">Return to it</button>' : '<button class="btn ghost" data-return="'+n.id+'" data-kind="self">I came back on my own</button>';
+  h+='<button class="link" data-card="'+n.id+'">Open card</button>';
+  var cnt=(n.returns||[]).length+(n.entries||[]).length;
+  if(cnt||kids.length) h+='<span style="font-size:13px;color:var(--muted)">'+(cnt?cnt+' in history':'')+(cnt&&kids.length?' · ':'')+(kids.length?kids.length+' new question'+(kids.length===1?'':'s'):'')+'</span>';
+  h+='</div>';
+  return h+'</article>';
+}
+function children(id){ return S.notes.filter(function(x){return x.parentId===id;}); }
+
+function renderLibrary(){
+  var h='<div class="head"><div><h1>Continue reading</h1><p class="sub">Your books and where you are in them. Open a book to update the page or see its notes.</p></div>'+
+    '<div class="row" style="margin:0"><button class="btn ghost" data-action="add-note"'+(S.books.length?'':' disabled')+'>Save a passage</button><button class="btn" data-action="add-book">Add a book</button></div></div>';
+  if(!S.books.length){
+    h+='<div class="note"><h3>Start with one book you are reading now</h3><p class="sub">Add it, then save one passage with the question you have about it. That is enough for the first day.</p><div class="row"><button class="btn" data-action="add-book">Add a book</button></div></div>';
+  } else {
+    h+='<div class="shelf">';
+    S.books.slice().sort(function(a,b){return (b.updatedAt||"")>(a.updatedAt||"")?1:-1;}).forEach(function(b){
+      var cnt=S.notes.filter(function(n){return n.bookId===b.id;}).length;
+      h+='<button class="book" data-book="'+b.id+'" aria-label="'+esc(b.title)+'">'+coverHTML(b)+'<span class="btitle">'+esc(b.title)+'</span>'+progressHTML(b)+
+        '<span style="font-size:14px;color:var(--muted)">'+cnt+(cnt===1?' note':' notes')+'</span></button>';
+    });
+    h+='<button class="book addtile" data-action="add-book"><div class="cover add"><span>+</span><span class="al">Add a book</span></div></button>';
+    h+='</div>';
+  }
+  main.innerHTML=h;
+}
+
+function renderNotes(){
+  var list=S.notes.filter(function(n){ return noteFilter==="all" || (noteFilter==="open"? n.status==="open" : n.status!=="open"); })
+    .sort(function(a,b){return (b.createdAt||"")>(a.createdAt||"")?1:-1;});
+  var h='<div class="head"><div><h1>Saved passages</h1><p class="sub">Every passage keeps the question you had and why it mattered.</p></div><button class="btn" data-action="add-note"'+(S.books.length?'':' disabled')+'>Save a passage</button></div>';
+  h+='<div class="filters" role="group" aria-label="Filter notes">'+[["open","Open"],["closed","Closed"],["all","All"]].map(function(f){return '<button class="chip" data-filter="'+f[0]+'" aria-pressed="'+(noteFilter===f[0])+'">'+f[1]+'</button>';}).join("")+'</div>';
+  if(!list.length) h+='<p class="empty">'+(S.books.length?'Nothing here yet. Save a passage while you read.':'Add a book first, then save a passage.')+'</p>';
+  else h+='<div class="stack">'+list.map(function(n){return noteCard(n);}).join("")+'</div>';
+  main.innerHTML=h;
+}
+
+function renderQueue(){
+  var due=dueNotes();
+  var upcoming=S.notes.filter(function(n){return n.status==="open"&&n.nextDue>today();}).sort(function(a,b){return a.nextDue<b.nextDue?-1:1;}).slice(0,5);
+  var h='<div class="head"><div><h1>Return later</h1><p class="sub">Questions whose time has come. Record honestly whether they still matter: “no longer matters” is useful data too.</p></div></div>';
+  if(!due.length) h+='<div class="note"><h3>Nothing due today</h3><p class="sub">'+(upcoming.length?'Next up: “'+esc(upcoming[0].question)+'” on '+fmt(upcoming[0].nextDue)+'.':'Save a passage with a question, and it will come back here.')+'</p></div>';
+  else h+='<div class="stack">'+due.map(function(n){return noteCard(n);}).join("")+'</div>';
+  if(upcoming.length){
+    h+='<h2 style="margin:36px 0 14px">Coming up</h2><div class="stack">';
+    upcoming.forEach(function(n){ var b=book(n.bookId); h+='<div class="meta" style="border-bottom:1px solid var(--line);padding-bottom:10px"><span style="color:var(--ink)">'+esc(n.question)+'</span><span>'+esc(b?b.title:"")+' · '+fmt(n.nextDue)+'</span></div>'; });
+    h+='</div>';
+  }
+  main.innerHTML=h;
+}
+
+function weekRows(){
+  var start=S.experiment.start||today(), rows=[], weeks=Math.max(1, Math.ceil((diffDays(start,today())+1)/7));
+  for(var w=0; w<weeks; w++){
+    var a=addDays(start,w*7), b=addDays(start,w*7+6);
+    var inW=function(d){ return d>=a && d<=b; };
+    var rs=allReturns().filter(function(r){return inW(r.date);});
+    rows.push({ w:w+1, a:a, b:b,
+      saved:S.notes.filter(function(n){return inW(n.createdAt);}).length,
+      prompted:rs.filter(function(r){return r.kind==="prompted";}).length,
+      self:rs.filter(function(r){return r.kind==="self";}).length,
+      alive: rs.length? Math.round(rs.filter(function(r){return r.state!=="dropped";}).length/rs.length*100) : null });
+  }
+  return rows;
+}
+
+function renderStats(){
+  var s=stats();
+  var h='<div class="head"><div><h1>Reading stats</h1><p class="sub">What actually happens when your questions come back.</p></div><button class="btn quiet" data-action="export">Export data</button></div>';
+  h+='<div class="kpis">'+
+    kpi(s.notes,"passages saved")+
+    kpi(s.prompted,"returns after a reminder")+
+    kpi(s.self,"returns on my own")+
+    kpi(s.alivePct==null?"–":s.alivePct+"%","questions still mattered")+
+    kpi(s.actionPct==null?"–":s.actionPct+"%","returns with an action")+
+    kpi(s.missed,"overdue by more than 3 days")+'</div>';
+  var rows=weekRows(), max=1; rows.forEach(function(r){ max=Math.max(max,r.saved,r.prompted+r.self); });
+  h+='<h2 style="margin-bottom:12px">By week of the experiment</h2><div class="tablewrap"><table><thead><tr><th>Week</th><th>Saved</th><th>Returns</th><th>On my own</th><th>Still mattered</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    h+='<tr><td>'+r.w+' <span style="color:var(--muted);font-size:13px">'+fmt(r.a)+'–'+fmt(r.b)+'</span></td>'+
+      '<td><span class="hbar" style="width:'+Math.round(r.saved/max*80)+'px"></span>'+r.saved+'</td>'+
+      '<td><span class="hbar" style="width:'+Math.round((r.prompted+r.self)/max*80)+'px;background:var(--coral)"></span>'+(r.prompted+r.self)+'</td>'+
+      '<td>'+r.self+'</td><td>'+(r.alive==null?"–":r.alive+"%")+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  main.innerHTML=h;
+  function kpi(v,l){ return '<div class="kpi"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'; }
+}
+
+function renderExperiment(){
+  var e=S.experiment, s=stats(), L=e.locked;
+  var end=addDays(e.start, e.weeks*7-1), day=diffDays(e.start,today())+1;
+  var h='<div class="head"><div><h1>Experiment</h1><p class="sub">Decide what counts as “it works” before you look at the results. Lock the criteria once you start.</p></div>'+
+    (L?'<button class="btn quiet" data-action="unlock">Change criteria</button>':'<button class="btn" data-action="lock">Lock criteria and start</button>')+'</div>';
+  h+='<label class="field"><span>Hypothesis</span><textarea id="exHyp" '+(L?'disabled':'')+'>'+esc(e.hypothesis)+'</textarea></label>';
+  h+='<div class="two"><label class="field"><span>Start date</span><input type="date" id="exStart" value="'+esc(e.start)+'" '+(L?'disabled':'')+'></label>'+
+     '<label class="field"><span>Length in weeks</span><input type="number" id="exWeeks" min="1" max="12" value="'+esc(e.weeks)+'" '+(L?'disabled':'')+'></label></div>';
+  h+='<label class="field"><span>How I get reminded (so returns can be interpreted later)</span><input type="text" id="exRem" maxlength="200" placeholder="For example: calendar event every Monday and Thursday" value="'+esc(e.reminder)+'" '+(L?'disabled':'')+'></label>';
+  h+='<p class="sub" style="margin-top:18px">'+(day<1?'Starts '+fmt(e.start)+'.':(day>e.weeks*7?'Finished on '+fmt(end)+'.':'Day '+day+' of '+(e.weeks*7)+', ends '+fmt(end)+'.'))+(L?' Criteria locked on '+fmt(e.lockedAt)+'.':'')+'</p>';
+  h+='<div class="criteria">'+
+    crit("alive","Questions that still mattered when they came back","Share of all returns not marked “no longer matters”","%",s.alivePct)+
+    crit("action","Returns where I actually did something","Reread, added a thought or connected it","%",s.actionPct)+
+    crit("self","Times I came back on my own","Without a reminder, over the whole experiment","",s.self)+'</div>';
+  if(e.changes&&e.changes.length){
+    h+='<h3 style="margin-top:10px">Criteria changes</h3><ul class="history">'+e.changes.map(function(c){return '<li>'+fmt(c.date)+' · '+esc(c.note)+'</li>';}).join("")+'</ul>';
+  }
+  main.innerHTML=h;
+  function crit(key,label,hint,unit,actual){
+    var target=e.criteria[key], met = actual==null ? null : actual>=target;
+    return '<div class="crit"><label for="cr-'+key+'">'+label+'<small>'+hint+'</small></label>'+
+      '<input type="number" id="cr-'+key+'" data-crit="'+key+'" min="0" max="'+(unit?100:999)+'" value="'+esc(target)+'" '+(L?'disabled':'')+' aria-label="Target">'+
+      '<span class="met '+(met==null?'':(met?'y':'n'))+'">'+(actual==null?'No data yet':'Now '+actual+unit+(met?' · met':' · not yet'))+'</span></div>';
+  }
+}
+
+function renderRail(){
+  var due=dueNotes().slice(0,3), h='';
+  h+='<section><div class="railhead"><h2>Return later</h2>'+(dueNotes().length>3?'<button class="link" data-view-go="queue">All '+dueNotes().length+'</button>':'')+'</div>';
+  if(!due.length) h+='<p class="empty">Nothing due today.</p>';
+  due.forEach(function(n){ var b=book(n.bookId);
+    h+='<div class="mini"><div class="meta"><span>'+esc(b?b.title:"")+(n.page?', p. '+esc(n.page):'')+'</span></div><p class="q">'+esc(n.question)+'</p><button class="btn" data-return="'+n.id+'" data-kind="prompted">Return to it</button></div>'; });
+  h+='</section>';
+  var s=stats();
+  h+='<section><div class="railhead"><h2>So far</h2><button class="link" data-view-go="stats">Details</button></div>'+
+    '<p class="why">'+s.open+' open question'+(s.open===1?'':'s')+', '+s.returns+' return'+(s.returns===1?'':'s')+' recorded'+(s.alivePct!=null?', '+s.alivePct+'% still mattered':'')+'.</p></section>';
+  rail.innerHTML=h;
+}
+
+function render(){
+  document.querySelectorAll(".nav button").forEach(function(b){ if(b.dataset.view===view) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  var n=dueNotes().length, c=document.getElementById("dueCount"); c.hidden=!n; c.textContent=n;
+  ({library:renderLibrary,notes:renderNotes,queue:renderQueue,stats:renderStats,experiment:renderExperiment})[view]();
+  renderRail();
+}
+
+/* ---------- in-page confirm (browser confirm/prompt are blocked in the viewer) ---------- */
+function ask(msg, okLabel, withInput){
+  var d=document.getElementById("askDlg"), yes=document.getElementById("askYes"), no=document.getElementById("askNo"), inp=document.getElementById("askIn");
+  document.getElementById("askMsg").textContent=msg; yes.textContent=okLabel||"OK";
+  document.getElementById("askInWrap").hidden=!withInput; inp.value="";
+  return new Promise(function(res){
+    function done(v){ yes.onclick=no.onclick=null; d.onclose=null; if(d.open) d.close(); res(v); }
+    yes.onclick=function(){ done(withInput? inp.value : true); };
+    no.onclick=function(){ done(false); };
+    d.onclose=function(){ res(false); yes.onclick=no.onclick=null; d.onclose=null; };
+    d.showModal(); (withInput?inp:yes).focus();
+  });
+}
+
+/* ---------- dialogs ---------- */
+var bookDlg=document.getElementById("bookDlg"), noteDlg=document.getElementById("noteDlg"), retDlg=document.getElementById("retDlg"), expDlg=document.getElementById("expDlg");
+var editingBook=null, editingNote=null, returning=null;
+document.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click",function(){ b.closest("dialog").close(); }); });
+
+function openBook(id){
+  editingBook=id?book(id):null; var f=document.getElementById("bookForm");
+  f.reset(); document.getElementById("bookErr").textContent="";
+  document.getElementById("bookDlgTitle").textContent=editingBook?"Edit book":"Add a book";
+  document.getElementById("bookDelete").hidden=!editingBook; document.getElementById("bookAddNote").hidden=!editingBook;
+  var bn=document.getElementById("bookNotes"); bn.innerHTML="";
+  if(editingBook){
+    f.elements.title.value=editingBook.title; f.author.value=editingBook.author||""; f.pages.value=editingBook.pages||""; f.current.value=editingBook.current||0;
+    var ns=S.notes.filter(function(n){return n.bookId===editingBook.id;});
+    if(ns.length) bn.innerHTML='<h3 style="margin-top:20px">Questions in this book</h3><ul class="history">'+ns.map(function(n){return '<li>'+(n.page?'p. '+esc(n.page)+' · ':'')+esc(n.question)+'</li>';}).join("")+'</ul>';
+  }
+  bookDlg.showModal();
+}
+function saveBook(){
+  var f=document.getElementById("bookForm"), title=f.elements.title.value.trim();
+  if(!title){ document.getElementById("bookErr").textContent="Enter a title to save the book."; return; }
+  var pages=parseInt(f.pages.value,10)||0, cur=Math.max(0,parseInt(f.current.value,10)||0);
+  if(pages && cur>pages){ document.getElementById("bookErr").textContent="Current page is higher than the total. Check the numbers."; return; }
+  if(editingBook){ Object.assign(editingBook,{title:title,author:f.author.value.trim(),pages:pages,current:cur,updatedAt:new Date().toISOString()}); }
+  else S.books.push({id:uid(),title:title,author:f.author.value.trim(),pages:pages,current:cur,palette:S.books.length%PALETTES,createdAt:today(),updatedAt:new Date().toISOString()});
+  bookDlg.close(); persist(); render();
+}
+document.getElementById("bookDelete").addEventListener("click",function(){
+  if(!editingBook) return;
+  var cnt=S.notes.filter(function(n){return n.bookId===editingBook.id;}).length;
+  var id=editingBook.id;
+  bookDlg.close();
+  ask("Delete “"+editingBook.title+"”"+(cnt?" and its "+cnt+" note"+(cnt===1?"":"s"):"")+"? This can’t be undone.","Delete book").then(function(r){
+    if(!r) return;
+    S.books=S.books.filter(function(b){return b.id!==id;}); S.notes=S.notes.filter(function(n){return n.bookId!==id;});
+    persist(); render();
+  });
+});
+document.getElementById("bookAddNote").addEventListener("click",function(){ var id=editingBook.id; bookDlg.close(); openNote(null,id); });
+
+var newParent=null;
+function openNote(id,bookId,parentId){
+  editingNote=id?note(id):null; newParent=(!id&&parentId)?parentId:null; var f=document.getElementById("noteForm"); f.reset(); document.getElementById("noteErr").textContent="";
+  f.bookId.innerHTML=S.books.map(function(b){return '<option value="'+b.id+'">'+esc(b.title)+'</option>';}).join("");
+  document.getElementById("noteDlgTitle").textContent=editingNote?"Edit passage":(newParent?"New question from this":"Save a passage");
+  document.getElementById("noteDelete").hidden=!editingNote;
+  if(editingNote){ f.bookId.value=editingNote.bookId; f.page.value=editingNote.page||""; f.passage.value=editingNote.passage||""; f.question.value=editingNote.question; f.why.value=editingNote.why||""; f.interval.value=String(editingNote.interval||10); }
+  else { if(bookId) f.bookId.value=bookId; var b=book(f.bookId.value); if(b&&b.current) f.page.value=b.current; }
+  noteDlg.showModal();
+}
+function saveNote(){
+  var f=document.getElementById("noteForm"), q=f.question.value.trim();
+  if(!q){ document.getElementById("noteErr").textContent="Write the question. It is what comes back to you later."; return; }
+  var interval=parseInt(f.interval.value,10)||10;
+  var data={bookId:f.bookId.value,page:parseInt(f.page.value,10)||"",passage:f.passage.value.trim(),question:q,why:f.why.value.trim(),interval:interval};
+  if(editingNote){
+    var ch=editingNote.interval!==interval && editingNote.status==="open";
+    Object.assign(editingNote,data);
+    if(ch){ var base=(editingNote.returns&&editingNote.returns.length)?editingNote.returns[editingNote.returns.length-1].date:editingNote.createdAt; editingNote.nextDue=addDays(base,interval); }
+  } else {
+    S.notes.push(Object.assign({id:uid(),createdAt:today(),nextDue:addDays(today(),interval),status:"open",returns:[],entries:[]},newParent?{parentId:newParent}:{},data));
+    var b=book(data.bookId); if(b){ b.updatedAt=new Date().toISOString(); if(data.page && data.page>(b.current||0)) b.current=data.page; }
+  }
+  noteDlg.close(); persist(); render();
+}
+document.getElementById("noteDelete").addEventListener("click",function(){
+  if(!editingNote) return;
+  var id=editingNote.id; noteDlg.close();
+  ask("Delete this passage and its return history? This can’t be undone.","Delete passage").then(function(r){
+    if(!r) return;
+    S.notes=S.notes.filter(function(n){return n.id!==id;}); persist(); render();
+  });
+});
+
+var cardId=null, cardMode="view", cardPick=null, cardMsg="";
+var REACT={
+  same:{label:"I still think so",hint:"Nothing new. Let it go for now.",state:"open",acts:[]},
+  better:{label:"I understand it better now",hint:"Same direction, but clearer or deeper.",state:"open",acts:["wrote"]},
+  changed:{label:"I think differently now",hint:"Write how, while it is fresh.",state:"open",acts:["wrote"],needText:true},
+  reread:{label:"I want to reread this",hint:"Stays in Return later until you decide.",state:"open",acts:["reread"],keepDue:true},
+  answered:{label:"I found my answer",hint:"Close it, it was worth it.",state:"resolved",acts:[]},
+  drop:{label:"Not interested anymore",hint:"Close it without an answer.",state:"dropped",acts:[]}
+};
+function openReturn(id,kind){ openCard(id,kind); }
+function openCard(id,mode){
+  cardId=id; cardMode=mode||"view"; cardPick=null; cardMsg="";
+  renderCard(); if(!retDlg.open) retDlg.showModal();
+}
+function timeline(n){
+  var items=[{date:n.createdAt,order:0,html:'<span class="t">Question saved</span>'}];
+  (n.returns||[]).forEach(function(r,i){
+    var label = r.reaction ? REACT[r.reaction].label : ({open:"Still thinking",resolved:"Answered",dropped:"Not interested anymore"}[r.state]||r.state);
+    items.push({date:r.date,order:1+i,html:'<span class="t">'+(r.kind==="self"?"Came back on my own":"Returned")+' — '+esc(label)+'</span>'+(r.text?'<div class="t" style="margin-top:4px">'+esc(r.text)+'</div>':'')});
+  });
+  (n.entries||[]).forEach(function(e,i){ items.push({date:e.date,order:100+i,html:'<div class="t">'+esc(e.text)+'</div>'}); });
+  children(n.id).forEach(function(k,i){ items.push({date:k.createdAt,order:200+i,born:true,html:'<span class="t">A new question was born: </span><button class="link" data-card="'+k.id+'">'+esc(k.question)+'</button>'}); });
+  items.sort(function(a,b){ return a.date===b.date ? b.order-a.order : (a.date<b.date?1:-1); });
+  return '<ul class="tl">'+items.map(function(it){ return '<li'+(it.born?' class="born"':'')+'><div class="d">'+fmt(it.date)+'</div>'+it.html+'</li>'; }).join("")+'</ul>';
+}
+function renderCard(){
+  var n=note(cardId); if(!n){ retDlg.close(); return; }
+  var b=book(n.bookId), parent=n.parentId?note(n.parentId):null, isRet=(cardMode==="prompted"||cardMode==="self")&&n.status==="open";
+  var h='<div class="meta"><span>'+esc(b?b.title:"")+(n.page?', p. '+esc(n.page):'')+'</span><span>Saved '+fmt(n.createdAt)+'</span></div>';
+  if(parent) h+='<p style="margin:8px 0 0;font-size:14px;color:var(--muted)">↳ Born from: <button class="link" data-card="'+parent.id+'">'+esc(parent.question)+'</button></p>';
+  if(n.passage) h+='<p class="quote">'+esc(n.passage)+'</p>';
+  h+='<h2 id="cardQ" style="font-size:22px;margin-top:8px">'+esc(n.question)+'</h2>';
+  if(n.why) h+='<p class="why" style="margin-top:6px"><b>Why: </b>'+esc(n.why)+'</p>';
+  var last=(n.returns||[]).filter(function(r){return r.text;}).slice(-1)[0];
+  if(isRet && last) h+='<div class="note-in-dialog"><div class="d" style="font-family:var(--sans);font-size:12px;color:var(--muted)">What you thought on '+fmt(last.date)+'</div><div>'+esc(last.text)+'</div></div>';
+  if(isRet){
+    h+='<div class="section-label">'+(cardMode==="self"?"You came back on your own. How is it now?":"How is it now?")+'</div><div class="reacts">';
+    Object.keys(REACT).forEach(function(k){ h+='<button class="react" data-react="'+k+'" aria-pressed="'+(cardPick===k)+'">'+REACT[k].label+'<small>'+REACT[k].hint+'</small></button>'; });
+    h+='</div>';
+    if(cardPick){
+      var R=REACT[cardPick];
+      if(cardPick==="reread") h+='<div class="note-in-dialog">Open your book'+(n.page?' on <b>p. '+esc(n.page)+'</b>':'')+(b?' of “'+esc(b.title)+'”':'')+'. The question stays in Return later until you decide.</div>';
+      if(cardPick!=="reread"&&cardPick!=="drop") h+='<label class="field"><span>'+(R.needText?"How do you think now?":"Anything to add? (optional)")+'</span><textarea id="cardText" maxlength="1500"></textarea></label>';
+      if(R.state==="open"&&!R.keepDue) h+='<label class="field"><span>Show it again in</span><select id="cardInt">'+[3,7,10,14,21].map(function(d){return '<option value="'+d+'"'+(d===(n.interval||10)?' selected':'')+'>'+d+' days</option>';}).join("")+'</select></label>';
+      h+='<p class="error" id="cardErr"></p><div class="actions" style="margin-top:12px"><button type="button" class="btn" data-card-save>Save</button></div>';
+    }
+  }
+  h+='<div class="section-label">History</div>'+timeline(n);
+  h+='<label class="field"><span>Add to history</span><textarea id="cardAdd" maxlength="1500" placeholder="A thought, a connection, something you noticed"></textarea></label>';
+  h+='<div class="row" style="margin-top:10px"><button type="button" class="btn ghost" data-card-add>Add to history</button>'+(cardMsg?'<span style="font-size:14px;color:var(--teal)">'+esc(cardMsg)+'</span>':'')+'</div>';
+  var kids=children(n.id);
+  h+='<div class="section-label">Born from this</div>';
+  h+= kids.length ? kids.map(function(k){return '<button class="kid" data-card="'+k.id+'">'+esc(k.question)+'<small style="display:block;color:var(--muted);font-size:13px;margin-top:2px">'+fmt(k.createdAt)+(k.status==="open"?"":" · closed")+'</small></button>';}).join("") : '<p class="empty" style="font-size:14px">Nothing yet.</p>';
+  h+='<div class="actions"><button type="button" class="btn quiet" data-card-edit>Edit</button><button type="button" class="btn ghost" data-card-child>New question from this</button><button type="button" class="btn quiet" data-close-card>Close</button></div>';
+  document.getElementById("cardBody").innerHTML=h;
+}
+document.getElementById("retDlg").addEventListener("click",function(ev){
+  var t=ev.target.closest("button"); if(!t) return;
+  var n=note(cardId); if(!n) return;
+  if(t.dataset.react){ cardPick=t.dataset.react; renderCard(); var ta=document.getElementById("cardText"); if(ta) ta.focus(); return; }
+  if(t.hasAttribute("data-card-save")){
+    var R=REACT[cardPick], ta=document.getElementById("cardText"), txt=ta?ta.value.trim():"";
+    if(R.needText&&!txt){ document.getElementById("cardErr").textContent="Write a line about how you think now."; return; }
+    var d=today(); n.returns=n.returns||[];
+    n.returns.push({date:d,kind:cardMode,reaction:cardPick,state:R.state,actions:R.acts.slice(),text:txt,dueWas:n.nextDue});
+    if(R.state==="open"){ if(!R.keepDue){ var iv=document.getElementById("cardInt"); n.interval=parseInt(iv&&iv.value,10)||n.interval||10; n.nextDue=addDays(d,n.interval); } }
+    else n.status=R.state;
+    persist(); render(); cardMode="view"; cardPick=null; cardMsg="Saved"; renderCard(); return;
+  }
+  if(t.hasAttribute("data-card-add")){
+    var a=document.getElementById("cardAdd"), v=a.value.trim(); if(!v) { a.focus(); return; }
+    n.entries=n.entries||[]; n.entries.push({id:uid(),date:today(),text:v});
+    persist(); render(); cardMsg="Added"; renderCard(); return;
+  }
+  if(t.hasAttribute("data-card-edit")){ retDlg.close(); openNote(n.id); return; }
+  if(t.hasAttribute("data-card-child")){ retDlg.close(); openNote(null,n.bookId,n.id); return; }
+  if(t.hasAttribute("data-close-card")){ retDlg.close(); return; }
+  if(t.dataset.card){ ev.stopPropagation(); openCard(t.dataset.card,"view"); return; }
+});
+
+/* ---------- events ---------- */
+document.querySelector(".nav").addEventListener("click",function(ev){ var b=ev.target.closest("button[data-view]"); if(!b) return; view=b.dataset.view; render(); main.focus({preventScroll:true}); });
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("button"); if(!t) return;
+  if(t.dataset.action==="add-book") openBook(null);
+  else if(t.dataset.action==="add-note") openNote(null,null);
+  else if(t.dataset.book) openBook(t.dataset.book);
+  else if(t.closest("#retDlg")) return;
+  else if(t.dataset.return) openReturn(t.dataset.return,t.dataset.kind);
+  else if(t.dataset.card) openCard(t.dataset.card,"view");
+  else if(t.dataset.editNote) openNote(t.dataset.editNote);
+  else if(t.dataset.filter){ noteFilter=t.dataset.filter; render(); }
+  else if(t.dataset.viewGo){ view=t.dataset.viewGo; render(); }
+  else if(t.dataset.action==="export"){ document.getElementById("expText").value=JSON.stringify(S,null,2); expDlg.showModal(); }
+  else if(t.dataset.action==="lock"){ saveExperimentFields(); S.experiment.locked=true; S.experiment.lockedAt=today(); persist(); render(); }
+  else if(t.dataset.action==="unlock"){
+    ask("Why are you changing the criteria? This is written into the experiment history.","Change criteria",true).then(function(why){
+      if(why===false) return;
+      S.experiment.locked=false; S.experiment.changes.push({date:today(),note:"Unlocked: "+(String(why).trim()||"no reason given")}); persist(); render();
+    });
+  }
+});
+function saveExperimentFields(){
+  var e=S.experiment, g=function(id){return document.getElementById(id);};
+  if(!g("exHyp")) return;
+  e.hypothesis=g("exHyp").value.trim(); e.start=g("exStart").value||e.start; e.weeks=Math.max(1,Math.min(12,parseInt(g("exWeeks").value,10)||3)); e.reminder=g("exRem").value.trim();
+  document.querySelectorAll("[data-crit]").forEach(function(i){ e.criteria[i.dataset.crit]=Math.max(0,parseInt(i.value,10)||0); });
+}
+main.addEventListener("change",function(ev){ if(view==="experiment" && !S.experiment.locked && ev.target.matches("input,textarea")){ saveExperimentFields(); persist(); render(); } });
+document.getElementById("expCopy").addEventListener("click",function(){
+  var ta=document.getElementById("expText"), btn=this;
+  var done=function(){ btn.textContent="Copied"; setTimeout(function(){btn.textContent="Copy";},1500); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(done,function(){ ta.select(); });
+  else ta.select();
+});
+
+document.getElementById("bookSave").addEventListener("click",saveBook);
+document.getElementById("noteSave").addEventListener("click",saveNote);
+[["bookForm",saveBook],["noteForm",saveNote]].forEach(function(p){
+  var f=document.getElementById(p[0]);
+  f.addEventListener("submit",function(ev){ ev.preventDefault(); });
+  f.addEventListener("keydown",function(ev){ if(ev.key==="Enter" && ev.target.tagName==="INPUT"){ ev.preventDefault(); p[1](); } });
+});
+
+initStore();
+})();
+</script>
+</body>
+</html>
