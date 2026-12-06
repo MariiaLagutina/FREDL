@@ -135,8 +135,13 @@ The first prototype tests six lightweight reactions:
 
 There are no reading percentages, mandatory streaks, or penalties for not
 returning. Different books and subjects need different rhythms. The first
-experiment lets the user choose when to return; adaptive timing remains a
-hypothesis to test later.
+experiment lets the user choose when to return. Automatic adaptation of return
+timing to the user's own patterns, under the user's control and without
+silently overriding a return they scheduled, is an intended direction that is
+not implemented. A question marked `no longer interested` is meant to stay
+searchable without coming back on its own, with an optional reason in the
+user's own words
+([PD-010](docs/product-decisions.md#pd-010-preserve-questions-and-let-them-rest-without-inferring-lost-interest)).
 
 ## Manual Prototype
 
@@ -159,8 +164,12 @@ completion as the goal.*
 *A thought keeps its history and can branch into a new question.*
 
 The prototype does not yet include topic directions, side-by-side passages from
-different books, source preference feedback, or the complete “then and now”
-view. It must not be confused with the future production application.
+different books, source preference feedback, the complete “then and now” view,
+or Thought of the Day. Editing a saved question overwrites its earlier wording.
+The `Saved passages` view filters questions by `Open`, `Closed` or `All`, and
+there is no search
+([prototype v0.8 notes](prototype/v0.8/README.md#saved-passages-and-questions)).
+It must not be confused with the future production application.
 
 ### Founder-led validation
 
@@ -193,7 +202,8 @@ carrying forward.
 | Clarification of ambiguous questions | Evaluation reference only ([PD-005](docs/product-decisions.md#pd-005-ask-for-clarification-instead-of-guessing-the-users-meaning)); not implemented |
 | Production frontend | Not implemented |
 | Learning-memory storage | Designed conceptually; not implemented |
-| Adaptive resurfacing | Research hypothesis; not implemented |
+| Adaptive resurfacing | Intended product direction ([PD-010](docs/product-decisions.md#pd-010-preserve-questions-and-let-them-rest-without-inferring-lost-interest)); not implemented; the prototype uses manually chosen return times |
+| Earlier-question history and Thought of the Day | Product concepts ([product direction](docs/product-direction.md#earlier-questions)); not implemented in the application; Thought of the Day is not in the prototype; the prototype's `Saved passages` view filters by `Open`, `Closed` or `All`, without search, and editing overwrites earlier wording |
 | External model integrations | Future direction; not implemented |
 
 FREDL is also part of its founder's own engineering development. She is using
