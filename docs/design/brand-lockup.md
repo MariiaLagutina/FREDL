@@ -8,7 +8,8 @@
 | Mascot asset | Approved brand asset: `assets/brand/mascot/FREDL_mascot_v1.png` |
 | Colours | Approved light-theme palette: `docs/design/colour-palette.md` |
 | Sizes, spacing, typography, tagline, responsive layout | Open. Each needs explicit owner approval. |
-| Frontend implementation | Not started. No component or rendered lockup exists. |
+| Visual playground implementation | Implemented. The playground sidebar renders the vertical stacked lockup with the canonical mascot (`playground/src/App.tsx`). The playground is not the production frontend (PD-011). |
+| Production frontend implementation | Not started. No production component exists. |
 
 ## Approved requirements
 
