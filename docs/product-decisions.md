@@ -617,3 +617,208 @@ with a dated note, not removed.
 Revisit if a decision cannot responsibly be made without validated relevance,
 for example before presenting retrieval quality to other users, or if a
 cheaper source of human judgments becomes available.
+
+## PD-011: Build the visual playground as an independent React, TypeScript and Vite application
+
+**Recorded:** 5 December 2026
+**Status:** approved direction; the playground is bootstrapped, and the
+interface is not implemented. Font hosting revised by PD-012 (6 December 2026).
+Notices for bundled third-party code resolved on 6 December 2026; see
+[Third-party licence notices](#third-party-licence-notices).
+
+### Context
+
+The colour palette, brand lockup and typography in `docs/design/` need to be
+evaluated in a real browser before the production frontend is designed. The
+manual prototype tests product hypotheses. It is not a foundation for frontend
+code. The repository previously contained no JavaScript tooling. A browser
+evaluation must not depend on the Python backend or on private library data.
+
+### Decision
+
+- The visual playground uses React, strict TypeScript and Vite.
+- npm is the package manager, and its lockfile is committed.
+- The playground lives in an independent root-level `playground/` directory.
+  It has no dependency on the Python backend.
+- The playground uses synthetic data only.
+- GitHub Pages is the future public demo target. The base path is
+  configurable, and deployment is a separate step.
+- Fonts are hosted locally through Fontsource variable packages for Libre
+  Baskerville, Lora and Inter. No third-party font service is used at runtime.
+  *Revised 6 December 2026 by PD-012: Libre Baskerville and Lora are now
+  served from unmodified official upstream files; Inter stays on Fontsource.*
+- Lora is the Cyrillic fallback for Libre Baskerville, which has no Cyrillic
+  glyphs.
+- The playground is not the production frontend. This decision does not choose
+  the production frontend architecture.
+
+### Evidence
+
+Node.js 22 meets the requirements of the current Vite release. Libre
+Baskerville's published font files contain no Cyrillic code points. Lora and
+Inter cover Latin, extended Latin and Cyrillic. All three fonts are licensed
+under the SIL Open Font License 1.1.
+
+### Consequences
+
+- `playground/node_modules/` and `playground/dist/` are ignored by Git.
+- Font licence texts are shipped with the playground build.
+- Before public deployment, the Reserved Font Name conditions for Libre
+  Baskerville and Lora, and the notices for bundled third-party code, must be
+  reviewed. The font blockers, including a licence-notice discrepancy for
+  Libre Baskerville, are listed under "Public deployment blockers" in
+  [Typography](design/typography.md#public-deployment-blockers).
+  *6 December 2026: both font blockers are resolved by PD-012. The notices for
+  bundled third-party code are still to be reviewed.*
+  *Later on 6 December 2026: the notices for bundled third-party code are
+  resolved; see [Third-party licence notices](#third-party-licence-notices).*
+- Python CI does not build or check the playground.
+
+### Third-party licence notices
+
+*Added 6 December 2026. This resolves the review of notices for bundled
+third-party code. It is not a public deployment, and it does not resolve other
+requirements for one.*
+
+**Finding.** The source map of a playground build showed that the
+distributed JavaScript contains, apart from the playground's own code, only
+React 19.3.1, React DOM 19.3.1 and Scheduler 0.28.0 (all MIT, copyright Meta
+Platforms, Inc. and affiliates). The build also injects small runtime helpers
+from Rolldown 1.3.4, the bundler used by Vite (a CommonJS wrapper and the
+module preload polyfill). The minifier removes the `@license` comments of the
+React files, and no React licence was shipped. The CSS contains the
+`@font-face` rules of `@fontsource-variable/inter` 5.3.0 (SIL Open Font
+License 1.1). Development tools under Apache-2.0, MPL-2.0, ISC and
+BSD-3-Clause licences are not distributed. No incompatible licence was found.
+
+**Resolution.**
+
+- Vite's built-in `build.license` option is enabled in
+  `playground/vite.config.ts`. Every build generates
+  `licenses/third-party-code.md`, which contains the full licence text,
+  copyright notice and version of each bundled npm dependency: React, React
+  DOM, Scheduler and Inter.
+- Rolldown's helpers are not an npm dependency of the bundle, so the generator
+  does not list them. The two original licence files of the installed Rolldown
+  1.3.4 package (`registry.npmjs.org/rolldown/-/rolldown-1.3.4.tgz`, lockfile
+  integrity `sha512-p2rq4bfB…6u+2Q==`) are kept, byte for byte, in
+  `playground/public/licenses/`:
+
+  | File | Source file in the package | Size | SHA-256 |
+  | --- | --- | --- | --- |
+  | `rolldown-MIT.txt` | `LICENSE` | 1302 bytes | `23ecfff35a5a2e80d92142f75228912c3b1abc4b5a8337a821ff4397e2f9f734` |
+  | `rolldown-THIRD-PARTY-LICENSE.txt` | `THIRD-PARTY-LICENSE` | 28720 bytes | `06ca95d152cebd84d9b67ca6db331a35918fc6a4958f7fb4c6f235a86f74f8e0` |
+
+  The first is Rolldown's MIT License. The second lists the licences of the
+  projects Rolldown's code is derived from, including Rollup and esbuild. Both
+  files pass the existing pre-commit hooks unchanged and need no hook
+  exceptions.
+
+The `licenses/` directory of the current build contains six files:
+
+| File | Covers | Origin |
+| --- | --- | --- |
+| `third-party-code.md` | React, React DOM, Scheduler, Inter (Fontsource) | Generated by Vite at build time |
+| `rolldown-MIT.txt` | Rolldown runtime helpers | Rolldown 1.3.4 package, unchanged |
+| `rolldown-THIRD-PARTY-LICENSE.txt` | Projects Rolldown's code is derived from | Rolldown 1.3.4 package, unchanged |
+| `inter-OFL.txt` | Inter | Fontsource package, unchanged |
+| `libre-baskerville-OFL.txt` | Libre Baskerville | Upstream, unchanged (PD-012) |
+| `lora-OFL.txt` | Lora | Upstream, unchanged (PD-012) |
+
+The Inter licence appears both in its own file and in the generated notice.
+
+**Verified for the current build (6 December 2026).** These checks apply to
+the lockfile and build tools present on that date:
+
+- Type checking and the default build pass. A build with
+  `PLAYGROUND_BASE=/FREDL/` also passes and produces an identical generated
+  notice.
+- The generated notice has exactly four sections. Each matches the installed
+  package version and contains that package's `LICENSE` file verbatim,
+  including its copyright line.
+- The two Rolldown files and the three font licences are byte-identical in the
+  source tree and in both builds. The font licence checksums match
+  [Typography](design/typography.md#upstream-file-provenance).
+- All six files are served with HTTP status 200 by the Vite preview server
+  under the base paths `/` and `/FREDL/`.
+
+**Not guaranteed for future builds.** The generated notice follows the
+dependencies that are actually bundled, but the Rolldown files and the font
+licences are static copies, and Python CI does not build or check the
+playground. When the dependencies, the build tools or the fonts change:
+
+- review the actual bundle composition, for example from a source map, rather
+  than relying on the `dependencies` field in `package.json`;
+- verify that the generated notice lists every bundled package with its full
+  licence, copyright notice and version;
+- when the Rolldown version changes, review the code it injects and replace
+  both Rolldown licence files with the new package's originals, recording
+  their checksums here;
+- keep the upstream font licences byte for byte and verify their checksums
+  against [Typography](design/typography.md#upstream-file-provenance).
+
+### Revisit when
+
+Revisit when the production frontend architecture is chosen, when the
+playground needs backend data, or before the first public deployment.
+
+## PD-012: Serve Libre Baskerville and Lora from unmodified upstream files
+
+**Recorded:** 6 December 2026
+**Status:** approved; implemented in the visual playground. Revises the font
+hosting part of PD-011.
+
+### Context
+
+PD-011 hosted all three fonts through Fontsource variable packages. A licence
+audit found that the Fontsource files for Libre Baskerville and Lora are
+subsets of the Google Fonts build with reduced name metadata, distributed
+under the original font names. Both fonts have Reserved Font Names. Under the
+SIL Open Font License 1.1, a subsetted font is a Modified Version, which may
+use a Reserved Font Name only with written permission from the copyright
+holder. No public permission covering these files was found. The Fontsource
+licence file for Libre Baskerville also omits the Reserved Font Name statement
+of the upstream `OFL.txt`. Inter has no Reserved Font Name.
+
+### Decision
+
+- Libre Baskerville 2.005 and Lora 3.021 are served from the variable WOFF2
+  files published in the copyright holders' repositories, pinned to exact
+  commits and verified by SHA-256 checksums.
+- These files are not subsetted, converted, instanced or renamed. Each is
+  shipped with its upstream `OFL.txt`, byte for byte.
+- Inter stays on `@fontsource-variable/inter` 5.3.0.
+- The CSS family names, variable weight ranges and the Lora fallback for
+  Cyrillic text are unchanged.
+- The fonts keep their own SIL Open Font License, independent of FREDL's MIT
+  License.
+
+### Evidence
+
+The provenance, checksums and migration checks are recorded in
+[Typography](design/typography.md#upstream-file-provenance). Layout is
+unchanged within 0.06 pixels at viewport widths of 1400, 1024 and 390 pixels.
+Rendering differences are limited to glyph edge anti-aliasing in Lora at
+weight 400, whose version changed from 3.008 to 3.021, and in the Libre
+Baskerville capital sharp s.
+
+### Consequences
+
+- The playground loads one complete file for each of the two families instead
+  of per-script subsets. On a Latin-only page this is about 148 KB instead of
+  about 72 KB.
+- Updating either font means downloading a new pinned upstream file, recording
+  its checksum and repeating the visual comparison.
+- The two upstream licence files are excluded, by exact path, from end-of-line
+  conversion and whitespace hooks so that they stay identical to upstream.
+- The Reserved Font Name and licence-notice blockers for public deployment are
+  resolved. The review of notices for bundled third-party code from PD-011
+  remains.
+  *Later on 6 December 2026: that review is complete; see
+  [Third-party licence notices](#third-party-licence-notices) in PD-011.*
+
+### Revisit when
+
+Revisit when the production frontend architecture is chosen, when a font
+version is updated, when another font is added, or if a copyright holder
+publishes a permission or an official subset that changes the trade-off.

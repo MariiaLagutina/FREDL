@@ -414,3 +414,8 @@ AnyIO compatibility alias.
 ## License
 
 FREDL is available under the [MIT License](LICENSE).
+
+The fonts used by the visual playground are third-party software under the SIL
+Open Font License 1.1, not the MIT License: Libre Baskerville and Lora in
+`playground/public/fonts/`, and Inter through the `@fontsource-variable/inter`
+package. Their licence texts are in `playground/public/licenses/`.

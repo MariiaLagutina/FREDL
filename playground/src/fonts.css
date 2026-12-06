@@ -1,0 +1,23 @@
+/*
+ * Official upstream variable fonts, unmodified (SIL Open Font License 1.1,
+ * with Reserved Font Names). Files: public/fonts/. Licences: public/licenses/.
+ * Provenance and checksums: docs/design/typography.md.
+ * No unicode-range: each family is one complete file. Libre Baskerville has no
+ * Cyrillic glyphs, so the --font-brand stack falls back to Lora.
+ */
+
+@font-face {
+  font-family: 'Libre Baskerville Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('/fonts/libre-baskerville/LibreBaskerville[wght].woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Lora Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('/fonts/lora/Lora[wght].woff2') format('woff2-variations');
+}

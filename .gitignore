@@ -18,3 +18,7 @@ reports/*.json
 models/
 *.safetensors
 *.bin
+
+# Visual playground (Node.js) dependencies and build output
+playground/node_modules/
+playground/dist/

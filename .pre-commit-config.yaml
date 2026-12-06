@@ -3,11 +3,17 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
+        # Official upstream font licences, kept byte for byte; exact paths only.
+        exclude: ^playground/public/licenses/(libre-baskerville|lora)-OFL\.txt\Z
       - id: end-of-file-fixer
+        # Official upstream font licences, kept byte for byte; exact paths only.
+        exclude: ^playground/public/licenses/(libre-baskerville|lora)-OFL\.txt\Z
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
         args: ["--maxkb=500"]
+        # Approved original brand assets; exact paths only.
+        exclude: ^(assets/brand/original/FREDL_brand_lockup_v1\.png|assets/brand/mascot/FREDL_mascot_v1\.png)\Z
 
   - repo: local
     hooks:
