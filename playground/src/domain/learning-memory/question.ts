@@ -8,18 +8,21 @@
 //
 // User text is preserved verbatim: it is validated but never trimmed,
 // normalized, corrected or translated here.
+//
+// A question is valid without any book, paper, passage or other source.
+// Future source relationships are planned as separate records that refer to
+// the question by its ID, so they need no change to this model.
 
-/** Text as the user captured it, with optional caller-supplied variants. */
-export interface CapturedText {
-  /** The user's original wording, stored exactly as given. */
-  readonly originalText: string
-  /** Language of the original text, for example a BCP 47 tag such as "ru". */
-  readonly originalLanguage: string
-  /** A corrected form of the original text, if one was supplied. */
-  readonly correctedText?: string
-  /** An English translation of the original text, if one was supplied. */
-  readonly englishTranslation?: string
-}
+import {
+  copyCapturedText,
+  isSameCapturedText,
+  LearningMemoryValidationError,
+  requireText,
+  requireTimestamp,
+  type CapturedText,
+} from './captured-text.ts'
+
+export { isSameCapturedText, LearningMemoryValidationError, type CapturedText }
 
 /** One wording of a question. Versions are never modified after creation. */
 export interface QuestionVersion {
@@ -44,18 +47,6 @@ export interface Question {
   readonly versions: readonly [QuestionVersion, ...QuestionVersion[]]
   /** User-written context entries in the order they were added; may be empty. */
   readonly contexts: readonly QuestionContext[]
-}
-
-/** Raised when input would create an invalid domain value. */
-export class LearningMemoryValidationError extends Error {
-  /** Name of the rejected input field. */
-  readonly field: string
-
-  constructor(field: string, message: string) {
-    super(`${field}: ${message}`)
-    this.name = 'LearningMemoryValidationError'
-    this.field = field
-  }
 }
 
 export interface CreateQuestionInput {
@@ -147,49 +138,4 @@ function createVersion(id: string, text: CapturedText, createdAt: string): Quest
   requireText('versionId', id)
   requireTimestamp('createdAt', createdAt)
   return Object.freeze({ id, text: copyCapturedText(text), createdAt })
-}
-
-// Copies only known fields so later changes to the caller's object cannot
-// affect stored history, and omits absent optional fields entirely.
-function copyCapturedText(text: CapturedText): CapturedText {
-  requireText('text.originalText', text.originalText)
-  requireText('text.originalLanguage', text.originalLanguage)
-  const copy: {
-    originalText: string
-    originalLanguage: string
-    correctedText?: string
-    englishTranslation?: string
-  } = { originalText: text.originalText, originalLanguage: text.originalLanguage }
-  if (text.correctedText !== undefined) {
-    requireText('text.correctedText', text.correctedText)
-    copy.correctedText = text.correctedText
-  }
-  if (text.englishTranslation !== undefined) {
-    requireText('text.englishTranslation', text.englishTranslation)
-    copy.englishTranslation = text.englishTranslation
-  }
-  return Object.freeze(copy)
-}
-
-// Rejects empty or whitespace-only strings without altering valid ones.
-function requireText(field: string, value: string): void {
-  if (typeof value !== 'string' || value.trim() === '') {
-    throw new LearningMemoryValidationError(field, 'must not be empty or whitespace-only')
-  }
-}
-
-const CANONICAL_UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
-
-// Accepts only the exact form produced by Date.toISOString() for years
-// 0000-9999. The round trip rejects impossible calendar dates and times, such
-// as 2026-02-30 or 24:00, that Date would otherwise roll over or reject.
-function requireTimestamp(field: string, value: string): void {
-  requireText(field, value)
-  const time = CANONICAL_UTC_TIMESTAMP.test(value) ? Date.parse(value) : Number.NaN
-  if (Number.isNaN(time) || new Date(time).toISOString() !== value) {
-    throw new LearningMemoryValidationError(
-      field,
-      'must be a canonical UTC timestamp (YYYY-MM-DDTHH:mm:ss.sssZ)',
-    )
-  }
 }
