@@ -111,13 +111,21 @@ licence notices" in PD-011.
 ## Initial typography settings
 
 These values are starting points for evaluation in the browser. They may change
-after that evaluation.
+after that evaluation. The heading sizes of FE-CORE.5 (page 28px, sections
+24px, card titles 20px) are approved; see `docs/design/my-questions-page.md`.
+Section headings were 22px before FE-CORE.5. The 22px "Section heading size"
+in `playground/design-baseline-v1.json` no longer has an effect, because
+section headings now use the fixed `--type-section` size.
 
 | Element | Font | Size | Weight | Colour | Other settings |
 | --- | --- | --- | --- | --- | --- |
 | "Your learning space" label | Inter | 12px | 800 | Deep Mineral Green `#215F55` | Uppercase; letter spacing 1.4px |
 | "My questions" page heading | Libre Baskerville | 28px | 700 | Oxford Blue `#163B60` | — |
-| "Saved questions" section heading | Libre Baskerville | 22px | 700 | Oxford Blue `#163B60` | — |
+| "Saved questions" and "Quick capture" section headings | Libre Baskerville | 24px | 700 | Oxford Blue `#163B60` | Line height 1.25 for "Quick capture" |
+| "New question" and "Quick note" card titles | Libre Baskerville | 20px | 700 | Oxford Blue `#163B60` | Line height 1.2; one line |
+| "Synthetic examples" heading | Libre Baskerville | 18px | 700 | Muted Grey `#666865` | — |
+| Navigation labels | Inter | 22px | 600 | `#3F5E7A` inactive; Oxford Blue `#163B60` on hover and when active | Same size and weight in every state |
+| Compact Quick capture editors | Lora | 16px | 400 | Oxford Blue `#163B60` | Line height 1.5 |
 | Thought and question text | Lora | 17px | 400 | Oxford Blue `#163B60` | Normal (non-italic) style; line height 1.55 |
 
 ## Contrast check for the initial settings
@@ -132,7 +140,10 @@ Each element is checked against the background it appears on.
 | --- | --- | --- | --- | --- |
 | "Your learning space" (12px, 800) | Normal text | Warm Ivory `#FAF6EC` | 6.87 | Pass |
 | "My questions" (28px, 700) | Large text | Warm Ivory `#FAF6EC` | 10.64 | Pass |
-| "Saved questions" (22px, 700) | Large text | Warm Ivory `#FAF6EC` | 10.64 | Pass |
+| "Saved questions" and "Quick capture" (24px, 700) | Large text | Warm Ivory `#FAF6EC` | 10.64 | Pass |
+| Card titles (20px, 700) | Large text | Pale Sage `#E5EBE2` | 9.47 | Pass |
+| "Synthetic examples" (18px, 700) | Normal text | Warm Ivory `#FAF6EC` | 5.21 | Pass |
+| Inactive navigation (22px, 600) | Normal text | Pale Sage `#E5EBE2` | 5.60 | Pass |
 | Thought text (17px, 400) | Normal text | Blue Violet Thought of the Day card `#E9E7F5` | 9.41 | Pass |
 | Question text (17px, 400) | Normal text | Eucalyptus card `#D3E3DE` | 8.65 | Pass |
 | Question text (17px, 400) | Normal text | Ocean card `#D4E1E8` | 8.60 | Pass |
@@ -213,6 +224,10 @@ playground layout overflows horizontally and the saved-question cards collapse.
 This behaviour is identical before and after the font change, so it is not a
 regression of the font migration. Narrow screens are out of scope, and mobile
 design is deliberately deferred. This limitation is not a deployment blocker.
+
+*6 December 2026 (FE-CORE.5):* the responsive layout was checked without
+horizontal overflow at widths of 640 pixels and wider. Widths below 640
+pixels were not checked and remain out of scope.
 
 ### Production frontend (not implemented)
 

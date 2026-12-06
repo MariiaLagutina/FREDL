@@ -2,7 +2,7 @@
   "name": "fredl-visual-playground",
   "private": true,
   "version": "0.0.0",
-  "description": "Local visual playground for FREDL design evaluation. Synthetic data only; no backend.",
+  "description": "Local visual playground for FREDL design evaluation. Synthetic examples and questions stored only in the browser; no backend.",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -201,7 +201,10 @@ carrying forward.
 | Embedding model comparison | Planned next technical work: MiniLM versus BGE small and base ([roadmap](docs/retrieval-inference-roadmap.md#3-embedding-model-alternatives)); not implemented |
 | Clarification of ambiguous questions | Evaluation reference only ([PD-005](docs/product-decisions.md#pd-005-ask-for-clarification-instead-of-guessing-the-users-meaning)); not implemented |
 | Production frontend | Not implemented |
-| Learning-memory storage | Designed conceptually; not implemented |
+| Visual playground (`playground/`) | Design evaluation application, not the production frontend; the "My questions" page with a responsive layout, a Quick capture workspace and paw-print navigation ([page design](docs/design/my-questions-page.md)) |
+| Question capture | Implemented in the visual playground: a question in its original wording, its original language and an optional user-written "Why now?", in compact and expanded editors; stored in the browser's local storage in a versioned format and restored after a reload, with validation and storage error handling. Concurrent saves in several tabs can still overwrite each other |
+| Learning-memory storage | Immutable question domain and versioned local browser storage implemented for questions only; topics, sources, events and server-side storage not implemented |
+| Notes, voice capture, automatic correction and translation | Not implemented; the Quick note card keeps an unsaved draft only while the page is open |
 | Adaptive resurfacing | Intended product direction ([PD-010](docs/product-decisions.md#pd-010-preserve-questions-and-let-them-rest-without-inferring-lost-interest)); not implemented; the prototype uses manually chosen return times |
 | Earlier-question history and Thought of the Day | Product concepts ([product direction](docs/product-direction.md#earlier-questions)); not implemented in the application; Thought of the Day is not in the prototype; the prototype's `Saved passages` view filters by `Open`, `Closed` or `All`, without search, and editing overwrites earlier wording |
 | External model integrations | Future direction; not implemented |
@@ -392,6 +395,9 @@ only. It does not detect book text copied into an allowed file.
   problem, the product loop, and the signals FREDL intends to test.
 - [`docs/product-decisions.md`](docs/product-decisions.md) records accepted
   product decisions, their evidence, and the conditions for revisiting them.
+- [`docs/design/`](docs/design/) records the brand lockup, colour palette,
+  typography and the approved "My questions" page layout of the visual
+  playground.
 - [`docs/technical-foundation.md`](docs/technical-foundation.md) records which
   parts of the current retrieval code are reusable and what PDF support must
   prove next.

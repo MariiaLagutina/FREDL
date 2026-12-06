@@ -36,6 +36,23 @@
   --font-reading: 'Lora Variable', serif;
   --font-ui: 'Inter Variable', system-ui, sans-serif;
 
+  /*
+   * Responsive spacing system (FE-CORE.5). Each step is a fixed share of the
+   * viewport width, chosen so a 1440px window gives the reference desktop
+   * values, and is clamped to a sensible range on smaller and larger screens.
+   */
+  --space-s: clamp(16px, 1.3889vw, 24px); /* 20px at 1440 */
+  --space-m: clamp(20px, 1.6667vw, 28px); /* 24px at 1440 */
+  --space-l: clamp(24px, 2.2222vw, 40px); /* 32px at 1440 */
+  --space-xl: clamp(32px, 3.3333vw, 64px); /* 48px at 1440 */
+
+  /* Heading hierarchy: page 28 (design setting), section 24, card title 20. */
+  --type-section: 24px;
+  --type-card-title: 20px;
+
+  /* Comfortable reading measure for running text inside wide cards. */
+  --reading-measure: 68ch;
+
   background-color: var(--warm-ivory);
   color: var(--oxford-blue);
   font-family: var(--font-ui);
@@ -52,14 +69,27 @@ body {
 }
 
 .app {
+  /* Lets .main size its gaps from the page width without the scrollbar. */
+  container-type: inline-size;
+
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-height: 100vh;
+
+  /* Darker than --warm-stone so the card edge stays visible on Warm Ivory. */
+  --capture-card-border: #c9cfc5;
 }
 
 /* Sidebar */
 
 .sidebar {
+  /* Stays in place while the page scrolls; scrolls itself if very short. */
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   background-color: var(--pale-sage);
   border-right: 1px solid var(--warm-stone);
   padding: 32px 16px;
@@ -104,75 +134,155 @@ body {
 }
 
 /*
- * Navigation states (FE-VISUAL.5a):
- * - inactive: Oxford Blue muted 20% towards the sidebar background;
- * - active (aria-current): full Oxford Blue;
- * - hover: full Oxford Blue, a white outline outside the glyphs, and text
- *   visually 2px larger than --nav-font-size.
- * No state uses a background highlight or a container border.
+ * Navigation states (FE-VISUAL.5a, revised in FE-CORE.5):
+ * - inactive: no paw;
+ * - hover on an inactive item: two small walking paw prints;
+ * - active (aria-current): one large paw print, which stays the same on hover.
+ * Labels keep the same size and weight in every state. Inactive labels use
+ * Oxford Blue muted 20% towards the sidebar background (#3f5e7a); hovered and
+ * active labels use full Oxford Blue (#163b60). Each item reserves the same
+ * indicator area, so labels never move when a paw appears. No shadow,
+ * outline, bar or background is used; keyboard focus keeps the browser's
+ * visible outline.
  */
 .nav__item {
-  /* Visible outline width outside each glyph on hover. */
-  --nav-hover-outline: 1.2px;
-  /* Fallback scale for the approved 22px baseline (24 / 22) in browsers
-     without typed calc() division; replaced below where supported. */
-  --nav-hover-scale: 1.0909;
-
-  display: block;
-  padding: var(--nav-padding-y) 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--nav-padding-y) 16px var(--nav-padding-y) 4px;
   border-radius: 8px;
   color: color-mix(in srgb, var(--oxford-blue) 80%, var(--pale-sage));
   font-size: var(--nav-font-size);
   font-weight: var(--nav-font-weight);
   text-decoration: none;
+}
+
+.nav__label {
+  min-width: 0;
   /* At narrow widths a long label wraps instead of overflowing the sidebar. */
   overflow-wrap: anywhere;
-  /* Scaling from the left keeps labels left-aligned; transform avoids reflow. */
-  transform-origin: left center;
 }
 
-/* Follow the configurable font size: (base + 2px) / base. */
-@supports (transform: scale(calc(24px / 22px))) {
-  .nav__item {
-    --nav-hover-scale: calc((var(--nav-font-size) + 2px) / var(--nav-font-size));
-  }
-}
-
-.nav__item--active {
-  color: var(--oxford-blue);
-}
-
+.nav__item--active,
 .nav__item:hover {
   color: var(--oxford-blue);
-  /* The stroke is centred on the glyph edge; painting it under the fill at
-     twice the width leaves the full dark interior and exactly
-     --nav-hover-outline of white outside it. */
-  -webkit-text-stroke: calc(var(--nav-hover-outline) * 2) var(--white);
-  paint-order: stroke fill;
-  transform: scale(var(--nav-hover-scale));
+}
+
+/* Reserved indicator area, present on every item. */
+.nav__indicator {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 32px;
+}
+
+.nav__paw {
+  position: absolute;
+  display: block;
+}
+
+.nav__paw--active {
+  top: 3px;
+  left: 5px;
+  width: 26px;
+  height: 26px;
+  transform: rotate(-12deg);
+}
+
+/* Two footprints, bottom-left to top-right, shown only on hover. */
+.nav__paw--step {
+  width: 16px;
+  height: 16px;
+  visibility: hidden;
+}
+
+.nav__paw--step-1 {
+  top: 14px;
+  left: 2px;
+  transform: rotate(-18deg);
+}
+
+.nav__paw--step-2 {
+  top: 2px;
+  left: 18px;
+  transform: rotate(12deg);
+}
+
+.nav__item:hover .nav__paw--step {
+  visibility: visible;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .nav__item {
-    transition:
-      transform 120ms ease-out,
-      color 120ms ease-out;
+    transition: color 120ms ease-out;
   }
 }
 
 /* Main content */
 
+/*
+ * Main area. Three-column desktop layout (from 1240px): the page header
+ * occupies the first row; the reading column and the Quick capture column
+ * both start in the second row, so New question is level with Thought of the
+ * Day.
+ *
+ * Horizontal rhythm: one gap (--zone-gap) is used three times, sidebar to
+ * content, content to Quick capture, and Quick capture to the right edge.
+ * The content column takes the remaining width up to --content-max-width;
+ * beyond that, the surplus is shared equally by the three gaps so no zone
+ * drifts away from the others. Text inside the cards keeps its own reading
+ * measure, independent of the card width.
+ */
 .main {
-  max-width: 880px;
-  padding: 48px 56px 96px;
+  --content-max-width: 1200px;
+  --main-padding-bottom: 96px;
+
+  /*
+   * Quick capture geometry. The page header has explicit line heights, so its
+   * height and the top of Thought of the Day are known here. The cards are
+   * square; their size follows the width share of the column and the height
+   * left below that line, keeping a bottom margin equal to the top padding.
+   */
+  --header-height: calc(
+    var(--eyebrow-size) * 1.25 + 8px + var(--page-heading-size) * 1.2 + 8px + 15px * 1.5
+  );
+  --workspace-cards-top: calc(var(--space-xl) + var(--header-height) + var(--space-m));
+  --workspace-bottom: var(--space-xl);
+  --card-size-by-height: max(
+    220px,
+    (100dvh - var(--workspace-cards-top) - var(--workspace-bottom) - var(--card-gap)) / 2
+  );
+  --quick-capture-width: min(clamp(272px, 21cqw, 440px), var(--card-size-by-height));
+  --zone-gap: max(
+    clamp(32px, 4cqw, 96px),
+    (100cqw - var(--sidebar-width) - var(--content-max-width) - var(--quick-capture-width)) / 3
+  );
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--quick-capture-width);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--zone-gap);
+  row-gap: var(--space-m);
+  align-items: start;
+  min-width: 0;
+  padding: var(--space-xl) var(--zone-gap) var(--main-padding-bottom);
 }
 
 .page-header {
-  margin-bottom: 32px;
+  grid-column: 1;
+  grid-row: 1;
+  margin-bottom: 0;
+}
+
+.main__content {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
 }
 
 .eyebrow {
   margin: 0 0 8px;
+  line-height: 1.25;
   color: var(--deep-mineral-green);
   font-size: var(--eyebrow-size);
   font-weight: var(--eyebrow-weight);
@@ -182,6 +292,7 @@ body {
 
 .page-heading {
   margin: 0 0 8px;
+  line-height: 1.2;
   color: var(--oxford-blue);
   font-family: var(--font-brand);
   font-size: var(--page-heading-size);
@@ -190,6 +301,7 @@ body {
 
 .page-intro {
   margin: 0;
+  line-height: 1.5;
   color: var(--muted-grey);
   font-size: 15px;
 }
@@ -197,7 +309,7 @@ body {
 /* Thought of the Day */
 
 .totd {
-  margin-bottom: 40px;
+  margin-bottom: var(--space-l);
   padding: var(--card-padding);
   border: 1px solid var(--totd-border);
   border-radius: 12px;
@@ -219,6 +331,10 @@ body {
 }
 
 .totd__quote {
+  /* The large mark is limited to one text line so it never adds height
+     below a one-line quotation. */
+  flex: none;
+  height: calc(var(--thought-size) * 1.55);
   color: var(--totd-accent);
   font-family: var(--font-brand);
   font-size: 56px;
@@ -234,10 +350,11 @@ body {
   font-style: normal;
   font-weight: 400;
   line-height: 1.55;
+  max-width: var(--reading-measure);
 }
 
 .totd__meta {
-  margin: 12px 0 8px;
+  margin: var(--space-s) 0 8px;
   color: var(--muted-grey);
   font-size: 13px;
 }
@@ -250,19 +367,37 @@ body {
 
 /* Saved questions */
 
-.saved__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+.saved {
+  margin-bottom: var(--space-l);
+}
+
+.saved__heading {
   margin-bottom: 16px;
+}
+
+.saved__empty {
+  margin: 0;
+  color: var(--muted-grey);
+  font-size: 15px;
+}
+
+.saved__error,
+.question-form__error {
+  margin: 0;
+  padding: 12px 16px;
+  border-left: 4px solid #9b3b2f;
+  border-radius: 8px;
+  background-color: #f6e4df;
+  color: #6e2219;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .section-heading {
   margin: 0;
   color: var(--oxford-blue);
   font-family: var(--font-brand);
-  font-size: var(--section-heading-size);
+  font-size: var(--type-section);
   font-weight: 700;
 }
 
@@ -272,6 +407,23 @@ body {
   border-radius: 8px;
   background-color: var(--deep-mineral-green);
   color: var(--white);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.button-secondary {
+  padding: 10px 18px;
+  border: 1px solid var(--deep-mineral-green);
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--deep-mineral-green);
   font-family: var(--font-ui);
   font-size: 14px;
   font-weight: 600;
@@ -308,6 +460,7 @@ body {
 }
 
 .question-card__text {
+  max-width: var(--reading-measure);
   margin: 0 0 12px;
   color: var(--oxford-blue);
   font-family: var(--font-reading);
@@ -331,6 +484,340 @@ body {
 
 .question-card__date {
   color: var(--card-meta);
+}
+
+/* The user's own wording keeps its line breaks and spacing. */
+.question-card__text--verbatim {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.question-card__context {
+  max-width: var(--reading-measure);
+  margin: 0 0 12px;
+  color: var(--oxford-blue);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.question-card__context-label {
+  color: var(--card-source);
+  font-weight: 600;
+}
+
+/* Synthetic examples: visibly separate from the user's records. */
+
+.examples__heading {
+  margin: 0 0 4px;
+  color: var(--muted-grey);
+  font-family: var(--font-brand);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.examples__note {
+  margin: 0 0 16px;
+  color: var(--muted-grey);
+  font-size: 13px;
+}
+
+.question-card--synthetic {
+  border-left-style: dashed;
+}
+
+.question-card__badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 8px;
+  border: 1px dashed var(--card-stripe);
+  border-radius: 999px;
+  color: var(--card-meta);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Quick capture column */
+
+/*
+ * The column spans both rows of .main. Its workspace is offset by the page
+ * header height, so the first card starts on the same line as the Thought of
+ * the Day card.
+ */
+.quick-capture {
+  /* Inner side padding of the cards; the column heading follows it. */
+  --capture-card-padding: 22px;
+
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  /* Reaches the bottom of the page, so the workspace never has to move. */
+  align-self: stretch;
+  min-width: 0;
+  margin-bottom: calc(-1 * var(--main-padding-bottom));
+}
+
+/*
+ * Persistent workspace: heading and cards stay in place as one group while
+ * the central content scrolls. It is pinned at its own starting position, so
+ * New question stays level with where Thought of the Day starts. Background,
+ * border and shadow stay those of the page, so it does not read as a second
+ * sidebar. Only on exceptionally short windows (cards at their 220px minimum)
+ * does the workspace scroll on its own instead of clipping controls.
+ */
+.quick-capture__workspace {
+  position: sticky;
+  top: var(--space-xl);
+  max-height: calc(100dvh - var(--space-xl) - var(--workspace-bottom));
+  overflow-y: auto;
+  /* Puts the heading's bottom one --space-m above the first card. */
+  padding-top: calc(var(--header-height) - var(--type-section) * 1.25);
+}
+
+.quick-capture__heading {
+  margin-bottom: var(--space-m);
+  line-height: 1.25;
+  /* Starts on the line of the cards' inner content (border + padding). */
+  padding-left: calc(1px + var(--capture-card-padding));
+}
+
+.quick-capture__cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+/* Quick-capture working cards (FE-CORE.5c): heading, compact editor, actions. */
+/*
+ * Vertical rhythm: 22px from the top edge to the heading icon, 14px from the
+ * heading to the editor, and 14px visible space from the editor to the action
+ * icons (8px gap + 6px inside the 36px controls). The bottom padding is 16px
+ * so the action icons also sit 22px from the bottom edge.
+ */
+.capture-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 22px var(--capture-card-padding) 16px;
+  border: 1px solid var(--capture-card-border);
+  border-radius: 16px;
+  background-color: var(--pale-sage);
+  color: var(--oxford-blue);
+}
+
+/* Icon and title stay on one line and start at the left edge of the
+   editor below them. */
+.capture-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.capture-card__icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  /* The supplied artwork has about 3px of empty space on its left; pull it
+     back so the drawn outline lines up with the editor's border. */
+  margin-left: -3px;
+}
+
+.capture-card__title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--type-card-title);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Compact editor; fills the space between the heading and the actions. */
+.capture-card__starter {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.capture-card__input {
+  flex: 1;
+  width: 100%;
+  padding: 12px 40px 12px 14px;
+  border: 1px solid var(--capture-card-border);
+  border-radius: 12px;
+  background-color: var(--warm-ivory);
+  color: var(--oxford-blue);
+  font-family: var(--font-reading);
+  font-size: 16px;
+  line-height: 1.5;
+  resize: none;
+}
+
+.capture-card__input::placeholder {
+  color: var(--muted-grey);
+  opacity: 1;
+}
+
+.capture-card__input:focus-visible {
+  border-color: var(--deep-mineral-green);
+  outline: 2px solid var(--deep-mineral-green);
+  outline-offset: 1px;
+}
+
+.capture-card__input:disabled {
+  cursor: not-allowed;
+}
+
+.capture-card__expand {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--deep-mineral-green);
+  cursor: pointer;
+}
+
+.capture-card__expand:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Microphone and save: one centred group, 2 × 44 px controls with a 20 px gap. */
+.capture-card__actions {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.capture-card__action {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--deep-mineral-green);
+  cursor: pointer;
+}
+
+.capture-card__action[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Matching subtle hover and focus for enabled controls. */
+.capture-card__expand:hover:not(:disabled),
+.capture-card__action:hover:not([aria-disabled='true']) {
+  background-color: color-mix(in srgb, var(--deep-mineral-green) 10%, transparent);
+}
+
+.capture-card__expand:focus-visible,
+.capture-card__action:focus-visible {
+  outline: 2px solid var(--deep-mineral-green);
+  outline-offset: 2px;
+}
+
+/* New question form */
+
+.question-dialog {
+  width: min(560px, calc(100vw - 48px));
+  padding: 0;
+  border: 1px solid var(--warm-stone);
+  border-radius: 12px;
+  background-color: var(--warm-ivory);
+  color: var(--oxford-blue);
+}
+
+.question-dialog::backdrop {
+  background-color: rgb(22 59 96 / 35%);
+}
+
+.question-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 28px;
+}
+
+.question-form__title {
+  margin: 0 0 8px;
+  font-family: var(--font-brand);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.question-form__label {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.question-form__required,
+.question-form__optional {
+  color: var(--muted-grey);
+  font-weight: 400;
+}
+
+.question-form__input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--warm-stone);
+  border-radius: 8px;
+  background-color: var(--white);
+  color: var(--oxford-blue);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.question-form__input--question {
+  font-family: var(--font-reading);
+  font-size: 17px;
+}
+
+.question-form__input:focus-visible {
+  outline: 2px solid var(--deep-mineral-green);
+  outline-offset: 1px;
+}
+
+.question-form__input[aria-invalid='true'] {
+  border-color: #9b3b2f;
+}
+
+.question-form__error {
+  margin-top: 8px;
+}
+
+.question-form__notice {
+  margin: 4px 0 0;
+  color: var(--muted-grey);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.question-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
 }
 
 /* Temporary design controls (not part of the design) */
@@ -425,4 +912,47 @@ body {
   margin-top: 8px;
   font-family: ui-monospace, monospace;
   font-size: 12px;
+}
+
+/*
+ * Below 1240px the three columns no longer fit comfortably. Quick capture
+ * moves above the central content as a row of two square cards, and the two
+ * remaining horizontal gaps stay equal.
+ */
+@media (max-width: 1239px) {
+  .main {
+    --zone-gap: clamp(24px, 4cqw, 48px);
+
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+
+  .quick-capture {
+    grid-column: 1;
+    grid-row: 2;
+    margin-bottom: calc(var(--space-l) - var(--space-m));
+  }
+
+  .quick-capture__workspace {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding-top: 0;
+  }
+
+  .quick-capture__cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main__content {
+    grid-row: 3;
+  }
+}
+
+/* Too narrow for two square cards side by side: stack them. */
+@media (max-width: 879px) {
+  .quick-capture__cards {
+    grid-template-columns: minmax(0, 340px);
+  }
 }

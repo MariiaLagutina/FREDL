@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './fonts.ts'
 import './styles.css'
 import { App } from './App.tsx'
+import { createLocalQuestionStore } from './persistence/localQuestionStore.ts'
 
 const root = document.getElementById('root')
 if (root === null) {
@@ -11,6 +12,6 @@ if (root === null) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <App questionStore={createLocalQuestionStore()} />
   </StrictMode>,
 )

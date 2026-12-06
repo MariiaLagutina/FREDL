@@ -755,6 +755,11 @@ interface is not implemented. Font hosting revised by PD-012 (6 December 2026).
 Notices for bundled third-party code resolved on 6 December 2026; see
 [Third-party licence notices](#third-party-licence-notices).
 
+*Implementation status, 6 December 2026 (FE-CORE.5): the "My questions"
+page of the playground now captures and stores questions written by the
+user. The decision below is unchanged; see "Personal questions in the
+playground".*
+
 ### Context
 
 The colour palette, brand lockup and typography in `docs/design/` need to be
@@ -770,6 +775,10 @@ evaluation must not depend on the Python backend or on private library data.
 - The playground lives in an independent root-level `playground/` directory.
   It has no dependency on the Python backend.
 - The playground uses synthetic data only.
+  *Clarified 6 December 2026 (FE-CORE.5): the playground also stores
+  questions that the user writes. Synthetic examples stay in a separate,
+  labelled "Synthetic examples" section, are never saved, and are never
+  mixed with the user's own questions.*
 - GitHub Pages is the future public demo target. The base path is
   configurable, and deployment is a separate step.
 - Fonts are hosted locally through Fontsource variable packages for Libre
@@ -885,6 +894,25 @@ playground. When the dependencies, the build tools or the fonts change:
   their checksums here;
 - keep the upstream font licences byte for byte and verify their checksums
   against [Typography](design/typography.md#upstream-file-provenance).
+
+### Personal questions in the playground
+
+*Added 6 December 2026 (FE-CORE.5).*
+
+- The playground stores a user's questions: the original wording verbatim,
+  the original language, an optional "Why now?" context and timestamps, in a
+  versioned format under the browser storage key
+  `fredl.learning-memory.questions`.
+- These questions are kept only in the `localStorage` of the current browser
+  profile. They are not sent to a server, and there is no export,
+  synchronisation or backup.
+- The playground remains a design evaluation application. It is not the
+  production frontend or a production research application, and its storage
+  format is not a production data model.
+- Public deployment remains a separate step, and the requirements of this
+  decision for it still apply. A public demo must not include private library
+  data or anyone's personal questions in the repository or the build, and a
+  visitor's questions must stay in that visitor's own browser.
 
 ### Revisit when
 
