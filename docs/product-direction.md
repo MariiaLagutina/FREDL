@@ -116,10 +116,14 @@ explicit choice.
 
 ## Resurfacing
 
-The first version should let the reader choose when to return. Later versions
-may suggest timing from actual return patterns, book type, question type, and
-explicit feedback. A universal schedule is unlikely to fit every book or every
-kind of learning.
+The first version lets the reader choose when to return. The intended direction
+is for FREDL to adapt resurfacing intervals automatically to each reader's own
+patterns of returning, by book, topic and question, under the reader's control.
+This is not implemented. Interests change: a question may stay important,
+matter only for one project, recur, or be set aside. A universal schedule is
+unlikely to fit every book or every kind of learning. The rules for explicitly
+scheduled returns, missing interaction and question states are recorded in
+[PD-010](product-decisions.md#pd-010-preserve-questions-and-let-them-rest-without-inferring-lost-interest).
 
 The interface should make resurfacing calm and dismissible. A retriever helper
 may offer one earlier thought or question in a side area. Closing it, continuing
@@ -127,6 +131,43 @@ to read, asking another question, opening another source, or returning to the
 original passage are ambiguous interaction signals, not automatic evidence of
 usefulness. Their meaning requires combined evidence and explicit feedback.
 FREDL should not ask for a rating after every explanation.
+
+## Earlier questions
+
+*Accepted product direction; not implemented.*
+
+Earlier questions remain available to browse and search whether or not they
+are currently resurfacing, including questions the reader has marked
+`no longer interested`. How questions keep their original wording, change
+state, and record an optional reason in the reader's own words is recorded in
+[PD-010](product-decisions.md#pd-010-preserve-questions-and-let-them-rest-without-inferring-lost-interest).
+
+Browsing earlier questions voluntarily may later help decide which dormant
+questions to bring back. How that selection works is an open design question.
+
+## Thought of the Day
+
+*Product concept; not implemented and not part of the manual prototype.*
+
+Thought of the Day offers one of the reader's own earlier thoughts as an
+opportunity for spontaneous reflection, not an obligation to return. It is a
+separate concept from question resurfacing and from the retriever helper,
+although it may later share an interface area or retrieval infrastructure with
+them.
+
+- The preview starts at the beginning of the original thought in the reader's
+  own words. It is not a quotation taken from another part of the thought, a
+  generated summary or a rewritten excerpt.
+- The preview occupies a small area and does not interrupt reading or other
+  work.
+- The reader can expand it to the complete original record and its related
+  questions, sources, context and later reflections.
+- At most one thought appears per day during normal use of the application.
+  There are no notifications, required actions or feedback requests.
+- Its daily availability is independent of question resurfacing intervals.
+- A thought that is not opened is not evidence of lost interest.
+
+How a thought is chosen is an open design question.
 
 ## Current validation boundary
 

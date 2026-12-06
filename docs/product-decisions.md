@@ -618,6 +618,135 @@ Revisit if a decision cannot responsibly be made without validated relevance,
 for example before presenting retrieval quality to other users, or if a
 cheaper source of human judgments becomes available.
 
+## PD-010: Preserve questions and let them rest without inferring lost interest
+
+**Recorded:** 5 December 2026
+**Status:** accepted product direction; not implemented
+
+### Context
+
+FREDL's learning memory is built around the user's own questions. Manual
+prototype 0.8 saves a question with `Why`, lets the user choose a return time,
+and records a reaction on return, including `Not interested anymore`, which
+sets the internal status `dropped`. This decision uses `no longer interested`
+for the intended product state. The product documentation does not yet define
+how a question's wording may change, what happens to a question that is never
+reopened, or how earlier questions are browsed.
+
+Interests change. A question may stay important for months, matter only during
+one project, recur, or be set aside. A resurfacing system that reads silence as
+rejection, rewrites the user's words, or brings back a question the user
+deliberately set aside would contradict the principle that the question belongs
+to the user.
+
+### Decision
+
+#### Wording and context
+
+- The original wording of a question is preserved in full. The user may revise
+  their own question; the original and every revision remain in the question's
+  history. A model never silently overwrites or rewrites the user's
+  formulation.
+- The reason behind a question (`why now`) is stored when the user gives it. A
+  missing reason is not inferred or generated.
+- Learning memory stores compact records with exact source references rather
+  than copies of source text. Recovering a source location verified by FREDL is
+  distinct from reconstructing the surrounding context. A reconstruction is
+  labelled as uncertain and is never presented as the original record.
+
+#### Signals
+
+- Observed events, such as reading time, page navigation, source switching,
+  repeated visits, voluntary returns, notes and recorded practical use, are
+  stored separately from any inference about interest, understanding or
+  usefulness.
+- Each event records whether the user acted spontaneously or in response to
+  something FREDL showed.
+- Explicit feedback takes precedence over inferred preferences. Missing
+  feedback is not negative feedback.
+
+#### Resurfacing
+
+- A return the user schedules explicitly is distinct from a resurfacing
+  interval FREDL calculates.
+- The first version keeps return times that the user selects manually.
+- The intended product direction is automatic adaptation of resurfacing
+  intervals to the individual user's patterns of returning, under user control.
+  This direction is not limited to recommending an interval.
+- Automatic adaptation never silently overrides an explicit user decision,
+  such as a scheduled return or a question state.
+- Visible explanations, manual overrides and a reset of the adaptive schedule
+  are acceptable safeguards; their implementation is open.
+- A lack of interaction may lower how often a question resurfaces. It is never
+  treated as evidence that the user has lost interest.
+- Resurfacing priority is separate from preservation. A lower priority never
+  removes a question from history or search.
+
+#### Question states
+
+- A question awaiting a return and a question the user explicitly marked
+  `no longer interested` are distinct states. Only the user changes a
+  question's state.
+- Earlier questions in every state remain browsable and searchable.
+- Voluntary exploration of earlier questions may inform the future resurfacing
+  of dormant questions.
+- A question marked `no longer interested` is excluded from automatic
+  reactivation unless the user explicitly changes its state.
+- When marking a question `no longer interested`, the user may add a reason in
+  their own words, for example a rejected assumption, an approach that did not
+  work, changed circumstances, or lost interest. The reason is stored verbatim
+  with the original question, its context and the decision. If no reason is
+  given, it remains unknown; FREDL never supplies one.
+
+### Open implementation decisions
+
+- how dormant questions are selected for resurfacing and how voluntary
+  exploration influences that selection;
+- how interval adaptation is computed, how much observed behavior it needs
+  before it starts, and how its explanations, overrides and reset work;
+- how an uncertain context reconstruction is presented;
+- how question revisions, states and state-change reasons are stored.
+
+### Preliminary research considerations
+
+These are open scientific questions raised by this decision. They are not
+registered research questions, hypotheses or findings, and no study is
+planned:
+
+- whether a user's changing intentions can be identified from observed
+  behavior at all;
+- what information is lost when memory keeps compact records instead of full
+  context;
+- how to model interests that change over time;
+- how adaptive resurfacing changes the behavior it later learns from;
+- how relevance, personal usefulness and understanding differ as targets.
+
+### Evidence
+
+These are design commitments that follow from FREDL's product principles and
+founder-led use of manual prototype 0.8. They are not measured results. No
+evidence yet supports a particular resurfacing method.
+
+### Consequences
+
+- Learning-memory storage needs question revisions, question states, optional
+  user-written reasons for a state change, the origin of each signal, and a
+  distinction between explicitly scheduled returns and calculated intervals.
+- Every resurfacing surface follows these rules. The proposed
+  [Thought of the Day](product-direction.md#thought-of-the-day) is a separate
+  concept from question resurfacing and follows its own description.
+- Manual prototype 0.8 is the reference for manually chosen return times and
+  does not implement adaptive resurfacing. In the prototype, editing a
+  question overwrites its earlier wording, the `Saved passages` view filters
+  questions by `Open`, `Closed` or `All`, and there is no search
+  ([prototype v0.8 notes](../prototype/v0.8/README.md#saved-passages-and-questions)).
+
+### Revisit when
+
+Revisit if founder-led use shows that question states, revisions or optional
+reasons create friction, or if adaptive resurfacing cannot be made explainable
+and correctable.
+
 ## PD-011: Build the visual playground as an independent React, TypeScript and Vite application
 
 **Recorded:** 5 December 2026
