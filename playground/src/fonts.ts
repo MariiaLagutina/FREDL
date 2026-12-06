@@ -1,5 +1,6 @@
-// Locally hosted variable fonts (SIL Open Font License 1.1), bundled by Vite.
+// Locally hosted variable fonts (SIL Open Font License 1.1).
+// Libre Baskerville and Lora: official upstream files in public/fonts/,
+// declared in fonts.css. Inter: Fontsource package, bundled by Vite.
 // Licence texts: public/licenses/.
-import '@fontsource-variable/libre-baskerville'
-import '@fontsource-variable/lora'
+import './fonts.css'
 import '@fontsource-variable/inter'

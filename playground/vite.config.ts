@@ -14,6 +14,12 @@ const mascotDirectory = fileURLToPath(new URL('../assets/brand/mascot', import.m
 export default defineConfig({
   base,
   plugins: [react()],
+  build: {
+    // Generate the licences of bundled npm dependencies on every build.
+    // The licences of the upstream fonts and of the injected Rolldown runtime
+    // are kept as files in public/licenses/.
+    license: { fileName: 'licenses/third-party-code.md' },
+  },
   server: {
     host: '127.0.0.1',
     port: 5173,

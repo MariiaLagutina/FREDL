@@ -1,0 +1,11 @@
+# Official upstream font files and their licences are kept byte for byte.
+# Exact paths only; see docs/design/typography.md for their provenance.
+
+# Font binaries: no end-of-line conversion, textual diff or merge.
+/playground/public/fonts/libre-baskerville/LibreBaskerville\[wght\].woff2 binary
+/playground/public/fonts/lora/Lora\[wght\].woff2 binary
+
+# Licence texts: no end-of-line conversion and no whitespace checks, because
+# the upstream files contain CRLF line endings and trailing spaces.
+/playground/public/licenses/libre-baskerville-OFL.txt -text -whitespace
+/playground/public/licenses/lora-OFL.txt -text -whitespace
