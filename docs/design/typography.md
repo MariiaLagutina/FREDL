@@ -7,12 +7,12 @@
 | Font families | Selected |
 | Numerical settings (sizes, weights, spacing, line height) | Initial values for browser evaluation. Not final. |
 | Wordmark size, weight and letter spacing | Open. To be decided after visual evaluation. |
-| Colours | From the approved palette in `docs/design/colour-palette.md`. Unchanged. |
+| Colours | From the approved palette in `docs/design/colour-palette.md`, including its December 2026 content colour revision |
 | Font hosting | Selected: Fontsource variable packages, hosted locally |
 | Cyrillic fallback | Selected: Lora, used for Libre Baskerville |
 | Licences, weights and character coverage | Verified. See "Font sources and coverage". |
 | Public deployment | Blocked by the open licence questions in "Public deployment blockers" |
-| Frontend implementation | Not started. No fonts are installed or loaded. |
+| Frontend implementation | Visual playground only: Libre Baskerville, Lora and Inter are installed through Fontsource and loaded there. Not implemented in a production frontend. |
 
 ## Selected font families
 
@@ -41,7 +41,7 @@ repository. Character coverage was read from the `cmap` table of each font.
 | Reserved Font Name | Yes: "Libre Baskerville" | Yes: "Lora" | No |
 | Upstream source | impallari/Libre-Baskerville | googlefonts/Lora-Cyrillic | googlefonts/inter |
 | Available weights | 400–700 (variable), upright and italic | 400–700 (variable), upright and italic | 100–900 (variable), upright and italic; optical size axis 14–32 |
-| Weights used | 700 | 400 | 800 |
+| Weights used | 700 | 400 | 600, 800 |
 | Basic and extended Latin (including ä, ö, ü, ß, ẞ, „ “) | Complete | Complete | Complete |
 | Cyrillic (Russian, Ukrainian and Belarusian letters) | **None** | Complete | Complete |
 
@@ -82,7 +82,7 @@ after that evaluation.
 | --- | --- | --- | --- | --- | --- |
 | "Your learning space" label | Inter | 12px | 800 | Deep Mineral Green `#215F55` | Uppercase; letter spacing 1.4px |
 | "My questions" page heading | Libre Baskerville | 28px | 700 | Oxford Blue `#163B60` | — |
-| "Saved questions" section heading | Libre Baskerville | 22px | 700 | Deep Mineral Green `#215F55` | — |
+| "Saved questions" section heading | Libre Baskerville | 22px | 700 | Oxford Blue `#163B60` | — |
 | Thought and question text | Lora | 17px | 400 | Oxford Blue `#163B60` | Normal (non-italic) style; line height 1.55 |
 
 ## Contrast check for the initial settings
@@ -91,12 +91,16 @@ The ratios are taken from `docs/design/colour-palette.md`. At WCAG AA, normal
 text needs 4.5:1. Large text needs 3:1, where large means at least 24px regular
 or at least 18.66px bold.
 
-| Element | WCAG category | On Warm Ivory `#FAF6EC` | On Pale Sage `#E5EBE2` | Result |
+Each element is checked against the background it appears on.
+
+| Element | WCAG category | Background | Ratio | Result |
 | --- | --- | --- | --- | --- |
-| "Your learning space" (12px, 800) | Normal text | 6.87 | 6.11 | Pass |
-| "My questions" (28px, 700) | Large text | 10.64 | 9.47 | Pass |
-| "Saved questions" (22px, 700) | Large text | 6.87 | 6.11 | Pass |
-| Thought and question text (17px, 400) | Normal text | 10.64 | 9.47 | Pass |
+| "Your learning space" (12px, 800) | Normal text | Warm Ivory `#FAF6EC` | 6.87 | Pass |
+| "My questions" (28px, 700) | Large text | Warm Ivory `#FAF6EC` | 10.64 | Pass |
+| "Saved questions" (22px, 700) | Large text | Warm Ivory `#FAF6EC` | 10.64 | Pass |
+| Thought text (17px, 400) | Normal text | Blue Violet Thought of the Day card `#E9E7F5` | 9.41 | Pass |
+| Question text (17px, 400) | Normal text | Eucalyptus card `#D3E3DE` | 8.65 | Pass |
+| Question text (17px, 400) | Normal text | Ocean card `#D4E1E8` | 8.60 | Pass |
 
 The 12px uppercase label is the smallest text in the set. Its legibility should
 be checked in the browser, in addition to its contrast.
@@ -113,7 +117,31 @@ evaluation with the vertical brand lockup (`docs/design/brand-lockup.md`):
 
 ## Implementation notes
 
-These notes apply when the fonts are integrated. They are not implemented.
+### Visual playground (current)
+
+The visual playground (`playground/`, see PD-011 in
+`docs/product-decisions.md`) is a design evaluation tool with synthetic data.
+It is not the production frontend.
+
+- `@fontsource-variable/libre-baskerville`, `@fontsource-variable/lora` and
+  `@fontsource-variable/inter` are pinned at version 5.3.0 in
+  `playground/package.json`.
+- `playground/src/fonts.ts` imports the default stylesheet of each package. It
+  provides the upright variable weight axis only: 400–700 for Libre Baskerville
+  and Lora, 100–900 for Inter. Italic styles and the Inter optical size axis
+  are not imported.
+- The browser downloads a font subset only when the page uses characters from
+  it.
+- The CSS uses the Fontsource family names listed above. The wordmark and
+  heading stack is Libre Baskerville Variable, then Lora Variable.
+- The licence texts are stored in `playground/public/licenses/` and copied into
+  the build output. They are identical to the `LICENSE` files of the installed
+  packages, so they carry the Libre Baskerville notice discrepancy described in
+  "Public deployment blockers".
+
+### Production frontend (not implemented)
+
+These notes apply when the fonts are integrated into a production frontend.
 
 - Use the CSS family names that Fontsource provides, listed above.
 - Ship each font's licence text with the built application.

@@ -16,10 +16,20 @@
   --warm-stone: #d7d0c3;
   --white: #ffffff;
 
-  /* Thought of the Day palette */
-  --totd-background: #f8e8de;
-  --totd-accent: #b33614;
-  --totd-border: #e8d0c4;
+  /* Thought of the Day palette: Blue Violet */
+  --totd-background: #e9e7f5;
+  --totd-accent: #62528f;
+  --totd-border: #d7d2e8;
+
+  /* Saved-question card palettes: Eucalyptus (odd) and Ocean (even) */
+  --eucalyptus-background: #d3e3de;
+  --eucalyptus-source: #306b57;
+  --eucalyptus-stripe: #6c9b8b;
+  --ocean-background: #d4e1e8;
+  --ocean-source: #345f74;
+  --ocean-stripe: #6c8d9d;
+  /* Card metadata, darkened from --muted-grey for AA on both card colours. */
+  --card-meta: #5f615e;
 
   /* Libre Baskerville has no Cyrillic glyphs; Lora is the approved fallback. */
   --font-brand: 'Libre Baskerville Variable', 'Lora Variable', serif;
@@ -93,20 +103,61 @@ body {
   list-style: none;
 }
 
+/*
+ * Navigation states (FE-VISUAL.5a):
+ * - inactive: Oxford Blue muted 20% towards the sidebar background;
+ * - active (aria-current): full Oxford Blue;
+ * - hover: full Oxford Blue, a white outline outside the glyphs, and text
+ *   visually 2px larger than --nav-font-size.
+ * No state uses a background highlight or a container border.
+ */
 .nav__item {
+  /* Visible outline width outside each glyph on hover. */
+  --nav-hover-outline: 1.2px;
+  /* Fallback scale for the approved 22px baseline (24 / 22) in browsers
+     without typed calc() division; replaced below where supported. */
+  --nav-hover-scale: 1.0909;
+
   display: block;
   padding: var(--nav-padding-y) 16px;
   border-radius: 8px;
-  color: var(--oxford-blue);
+  color: color-mix(in srgb, var(--oxford-blue) 80%, var(--pale-sage));
   font-size: var(--nav-font-size);
   font-weight: var(--nav-font-weight);
   text-decoration: none;
   /* At narrow widths a long label wraps instead of overflowing the sidebar. */
   overflow-wrap: anywhere;
+  /* Scaling from the left keeps labels left-aligned; transform avoids reflow. */
+  transform-origin: left center;
+}
+
+/* Follow the configurable font size: (base + 2px) / base. */
+@supports (transform: scale(calc(24px / 22px))) {
+  .nav__item {
+    --nav-hover-scale: calc((var(--nav-font-size) + 2px) / var(--nav-font-size));
+  }
 }
 
 .nav__item--active {
-  background-color: var(--soft-sage);
+  color: var(--oxford-blue);
+}
+
+.nav__item:hover {
+  color: var(--oxford-blue);
+  /* The stroke is centred on the glyph edge; painting it under the fill at
+     twice the width leaves the full dark interior and exactly
+     --nav-hover-outline of white outside it. */
+  -webkit-text-stroke: calc(var(--nav-hover-outline) * 2) var(--white);
+  paint-order: stroke fill;
+  transform: scale(var(--nav-hover-scale));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav__item {
+    transition:
+      transform 120ms ease-out,
+      color 120ms ease-out;
+  }
 }
 
 /* Main content */
@@ -209,7 +260,7 @@ body {
 
 .section-heading {
   margin: 0;
-  color: var(--deep-mineral-green);
+  color: var(--oxford-blue);
   font-family: var(--font-brand);
   font-size: var(--section-heading-size);
   font-weight: 700;
@@ -238,9 +289,22 @@ body {
 
 .question-card {
   padding: var(--card-padding);
-  border-left: 4px solid var(--sage-accent);
+  border-left: 4px solid var(--card-stripe);
   border-radius: 8px;
-  background-color: var(--pale-sage);
+  background-color: var(--card-background);
+}
+
+/* Cards alternate Eucalyptus and Ocean throughout the list. */
+.question-card:nth-child(odd) {
+  --card-background: var(--eucalyptus-background);
+  --card-source: var(--eucalyptus-source);
+  --card-stripe: var(--eucalyptus-stripe);
+}
+
+.question-card:nth-child(even) {
+  --card-background: var(--ocean-background);
+  --card-source: var(--ocean-source);
+  --card-stripe: var(--ocean-stripe);
 }
 
 .question-card__text {
@@ -261,12 +325,12 @@ body {
 }
 
 .question-card__source {
-  color: var(--deep-mineral-green);
+  color: var(--card-source);
   font-weight: 600;
 }
 
 .question-card__date {
-  color: var(--muted-grey);
+  color: var(--card-meta);
 }
 
 /* Temporary design controls (not part of the design) */

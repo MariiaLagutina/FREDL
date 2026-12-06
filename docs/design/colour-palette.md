@@ -5,35 +5,50 @@
 ### Approved design decisions
 
 - The light-theme core palette listed below is the final design selection.
-- The Thought of the Day palette listed below is the final design selection
-  for that component.
+- The December 2026 content colour revision (FE-VISUAL.5a–5c) is approved.
+  It defines the sidebar navigation states, the heading colour hierarchy, the
+  Blue Violet Thought of the Day palette, the alternating Eucalyptus and Ocean
+  question cards, and a dedicated card metadata colour.
+- The Blue Violet Thought of the Day palette replaces the earlier coral
+  treatment of that component. The superseded values are kept for reference
+  in "Superseded treatments".
+- Warm Coral `#E47D5A` remains the original brand accent. Only its derived
+  coral Thought of the Day treatment is superseded.
 - The canonical mascot `assets/brand/mascot/FREDL_mascot_v1.png` is an approved
   brand asset.
 - The original brand assets keep their own colours and are not changed.
 
 ### Implementation status
 
+The visual playground (`playground/`, see PD-011 in
+`docs/product-decisions.md`) is a design evaluation tool with synthetic data.
+It is not the production frontend. Using a colour in the playground is not
+evidence that the corresponding product feature exists.
+
 | Area | Status |
 | --- | --- |
-| Core palette | Approved. Not yet implemented in the frontend. |
-| Thought of the Day palette | Approved. Thought of the Day itself is a concept that is not implemented. See `docs/product-direction.md`. |
-| CSS, design tokens, components | Not created. |
-| Mascot asset | Approved and stored in the repository. Not yet used by the frontend. |
+| Core palette and content colour revision | Approved. Implemented in the visual playground (`playground/src/styles.css`). Not implemented in a production frontend. |
+| Thought of the Day palette | Approved and shown in the visual playground. Thought of the Day itself is a concept that is not implemented. See `docs/product-direction.md`. |
+| Production CSS, design tokens, components | Not created. The playground CSS variables are not production design tokens. |
+| Mascot asset | Approved and stored in the repository. Used by the visual playground only. |
 | Dark theme | Not defined. |
 | Typography | Selected. See `docs/design/typography.md`. |
 | Semantic status colours (success, warning, error, info) | Not defined. They will be specified separately. |
-| Active navigation, keyboard focus, link and boundary treatments | Not defined. See "Unresolved accessibility requirements". |
+| Keyboard focus, link and boundary treatments | Not defined as design decisions. See "Unresolved accessibility requirements". |
 
 ## Design principles
 
 - The visual identity should be warm, calm, editorial and inspired by libraries.
-- Use the solid HEX values listed here. They are authoritative. Do not derive
-  them from HSL adjustments or opacity, and do not use runtime transparency
-  for card backgrounds.
-- Regular cards are sage. The Thought of the Day card is warm coral, so the two
-  are distinguishable.
-- Deep Mineral Green is the functional accent for actions, links and source
-  labels. It is not used inside the Thought of the Day card.
+- Use the solid HEX values listed here. They are authoritative. Do not use
+  runtime transparency for card backgrounds. The only derived colour is the
+  inactive navigation text, which is defined as a fixed mix of two palette
+  colours (see "Sidebar navigation states").
+- Saved-question cards alternate Eucalyptus and Ocean. The Thought of the Day
+  card is Blue Violet, so it stays distinguishable from both.
+- Card colours do not carry meaning. See "Saved-question cards".
+- Deep Mineral Green is the functional accent for primary actions and the
+  "Your learning space" label. Source labels use the colour of their card.
+  Deep Mineral Green is not used inside the Thought of the Day card.
 - Warm Coral `#E47D5A` is kept as the original brand accent. It is decorative
   and is not used for text.
 - The canonical mascot is used without modification, and only on light
@@ -44,29 +59,103 @@
 | Role | Name | HEX | RGB |
 | --- | --- | --- | --- |
 | Application background | Warm Ivory | `#FAF6EC` | 250, 246, 236 |
-| Regular cards and sidebar | Pale Sage | `#E5EBE2` | 229, 235, 226 |
-| Headings and primary text | Oxford Blue | `#163B60` | 22, 59, 96 |
-| Primary actions, links and source labels | Deep Mineral Green | `#215F55` | 33, 95, 85 |
-| Decorative card stripe | Sage Accent | `#528278` | 82, 130, 120 |
-| Selected navigation background | Soft Sage | `#DDEBE7` | 221, 235, 231 |
-| Secondary text | Muted Grey | `#666865` | 102, 104, 101 |
+| Sidebar background | Pale Sage | `#E5EBE2` | 229, 235, 226 |
+| Headings, primary text, active navigation | Oxford Blue | `#163B60` | 22, 59, 96 |
+| Primary actions and the "Your learning space" label | Deep Mineral Green | `#215F55` | 33, 95, 85 |
+| Secondary text outside saved-question cards | Muted Grey | `#666865` | 102, 104, 101 |
 | Borders and dividers | Warm Stone | `#D7D0C3` | 215, 208, 195 |
-| Button text | White | `#FFFFFF` | 255, 255, 255 |
+| Button text, navigation hover outline | White | `#FFFFFF` | 255, 255, 255 |
 | Original brand accent | Warm Coral | `#E47D5A` | 228, 125, 90 |
 
-## Thought of the Day palette
+Sage Accent `#528278` and Soft Sage `#DDEBE7` are no longer used by the
+current styles. See "Superseded treatments".
+
+## Heading and action hierarchy
+
+| Element | Colour | HEX |
+| --- | --- | --- |
+| "My questions" page heading | Oxford Blue | `#163B60` |
+| "Saved questions" section heading | Oxford Blue | `#163B60` |
+| "Your learning space" label | Deep Mineral Green | `#215F55` |
+| "New question" button background | Deep Mineral Green | `#215F55` |
+| "New question" button text | White | `#FFFFFF` |
+
+Both headings use Oxford Blue. Deep Mineral Green is reserved for the small
+label above the page heading and for the primary action. The "Saved
+questions" heading was Deep Mineral Green before this revision.
+
+## Sidebar navigation states
+
+The sidebar background is Pale Sage `#E5EBE2`. No navigation state uses a
+background highlight or a container border.
+
+| State | Text colour | Other treatment |
+| --- | --- | --- |
+| Inactive | Oxford Blue mixed 80% with 20% Pale Sage, approximately `#3F5E7A` (63.4, 94.2, 122.0) | None |
+| Active (`aria-current="page"`) | Oxford Blue `#163B60` | None |
+| Hover (any item) | Oxford Blue `#163B60` | White `#FFFFFF` outline outside the letters; text visually 2px larger |
+
+Implementation in the visual playground:
+
+- The inactive colour is computed as
+  `color-mix(in srgb, #163B60 80%, #E5EBE2)`. `#3F5E7A` is its nearest HEX value
+  and is used for the contrast figures below.
+- The hover outline is 1.2px wide outside each glyph. It is drawn as a 2.4px
+  white text stroke painted beneath the fill (`paint-order: stroke fill`), so
+  the dark glyph interior keeps its full fill. The width is the
+  `--nav-hover-outline` variable.
+- The enlargement is a `transform: scale()` of
+  `(navigation font size + 2px) / navigation font size`, so it follows the
+  configurable navigation font size (22px → 24px at the approved baseline).
+  Browsers without typed `calc()` division fall back to a fixed 1.0909, which
+  is exact only at 22px.
+- The transform origin is the left centre, so labels stay left-aligned. Because
+  a transform does not affect layout, hovering does not move other items.
+- Colour and scale transitions (120ms) run only when the user has not
+  requested reduced motion.
+- Keyboard focus currently uses the browser's default focus indicator.
+
+## Thought of the Day palette: Blue Violet
 
 This component has its own colour roles. It does not use Deep Mineral Green.
 
 | Role | HEX | RGB |
 | --- | --- | --- |
-| Card background | `#F8E8DE` | 248, 232, 222 |
-| Heading | `#B33614` | 179, 54, 20 |
-| Decorative quotation mark | `#B33614` | 179, 54, 20 |
-| Return link | `#B33614` | 179, 54, 20 |
+| Card background | `#E9E7F5` | 233, 231, 245 |
+| Heading | `#62528F` | 98, 82, 143 |
+| Decorative quotation mark | `#62528F` | 98, 82, 143 |
+| Return link | `#62528F` | 98, 82, 143 |
 | Thought text | `#163B60` | 22, 59, 96 |
 | Source metadata | `#666865` | 102, 104, 101 |
-| Card border | `#E8D0C4` | 232, 208, 196 |
+| Card border | `#D7D2E8` | 215, 210, 232 |
+
+## Saved-question cards: Eucalyptus and Ocean
+
+Cards alternate throughout the saved-question list: odd-numbered cards are
+Eucalyptus and even-numbered cards are Ocean, counted in list order.
+
+| Role | Eucalyptus (odd) | Ocean (even) |
+| --- | --- | --- |
+| Card background | `#D3E3DE` (211, 227, 222) | `#D4E1E8` (212, 225, 232) |
+| Source label | `#306B57` (48, 107, 87) | `#345F74` (52, 95, 116) |
+| Decorative left stripe | `#6C9B8B` (108, 155, 139) | `#6C8D9D` (108, 141, 157) |
+| Question text | `#163B60` (22, 59, 96) | `#163B60` (22, 59, 96) |
+| Metadata | `#5F615E` (95, 97, 94) | `#5F615E` (95, 97, 94) |
+
+The alternation exists only to separate neighbouring cards visually. It does not
+encode a question's status, source, topic, priority, age or any other meaning.
+A card's colour follows only its position in the list and changes when the list
+order changes. Do not use these colours to communicate state.
+
+### Card metadata colour
+
+Card metadata uses a dedicated colour, `#5F615E`, instead of Muted Grey
+`#666865`. Muted Grey falls below 4.5:1 on both card backgrounds (4.24 on
+Eucalyptus, 4.22 on Ocean). Muted Grey remains the secondary text colour
+elsewhere, including the Thought of the Day metadata.
+
+The Eucalyptus source label was darkened from `#34745F` to `#306B57` for the
+same reason (4.15 → 4.70).
 
 ## Brand assets
 
@@ -94,7 +183,8 @@ The contrast ratio is calculated as `(L1 + 0.05) / (L2 + 0.05)`, where L1 is
 the relative luminance of the lighter colour and L2 that of the darker colour.
 Relative luminance uses the sRGB linearisation defined in WCAG 2.x. Values are
 rounded to two decimals. A rounded value does not change any pass or fail
-result.
+result. The computed colours of the current revision were checked in the
+visual playground in Chrome against the HEX values below.
 
 Thresholds (WCAG 2.1 / 2.2, level AA):
 
@@ -105,96 +195,148 @@ Thresholds (WCAG 2.1 / 2.2, level AA):
 | User-interface components and meaningful graphics (1.4.11) | 3:1 against adjacent colours |
 | Purely decorative elements | No requirement |
 
-### Text
-
-| Foreground | Background | Ratio | Normal text | Large text |
-| --- | --- | --- | --- | --- |
-| Oxford Blue `#163B60` | Warm Ivory `#FAF6EC` | 10.64 | Pass | Pass |
-| Oxford Blue `#163B60` | Pale Sage `#E5EBE2` | 9.47 | Pass | Pass |
-| Oxford Blue `#163B60` | Soft Sage `#DDEBE7` | 9.36 | Pass | Pass |
-| Oxford Blue `#163B60` | ToTD card `#F8E8DE` | 9.62 | Pass | Pass |
-| Muted Grey `#666865` | Warm Ivory `#FAF6EC` | 5.21 | Pass | Pass |
-| Muted Grey `#666865` | Pale Sage `#E5EBE2` | 4.64 | Pass | Pass |
-| Muted Grey `#666865` | Soft Sage `#DDEBE7` | 4.58 | Pass | Pass |
-| Muted Grey `#666865` | ToTD card `#F8E8DE` | 4.71 | Pass | Pass |
-| ToTD heading `#B33614` | ToTD card `#F8E8DE` | 5.09 | Pass | Pass |
-
-### Links, labels and buttons
+### Page and sidebar text
 
 | Foreground | Background | Ratio | Result |
 | --- | --- | --- | --- |
-| Deep Mineral Green `#215F55` | Warm Ivory `#FAF6EC` | 6.87 | Pass, normal text |
-| Deep Mineral Green `#215F55` | Pale Sage `#E5EBE2` | 6.11 | Pass, normal text |
-| Deep Mineral Green `#215F55` | Soft Sage `#DDEBE7` | 6.04 | Pass, normal text |
+| Oxford Blue `#163B60` (headings) | Warm Ivory `#FAF6EC` | 10.64 | Pass, normal text |
+| Deep Mineral Green `#215F55` ("Your learning space") | Warm Ivory `#FAF6EC` | 6.87 | Pass, normal text |
+| Muted Grey `#666865` (page intro) | Warm Ivory `#FAF6EC` | 5.21 | Pass, normal text |
+| Oxford Blue `#163B60` (active and hover navigation) | Pale Sage `#E5EBE2` | 9.47 | Pass, normal text |
+| Inactive navigation `#3F5E7A` | Pale Sage `#E5EBE2` | 5.60 | Pass, normal text |
+
+### Buttons
+
+| Foreground | Background | Ratio | Result |
+| --- | --- | --- | --- |
 | White `#FFFFFF` | Deep Mineral Green button `#215F55` | 7.41 | Pass, normal text |
 | Deep Mineral Green button `#215F55` | Warm Ivory `#FAF6EC` | 6.87 | Pass, component boundary |
-| Deep Mineral Green button `#215F55` | Pale Sage `#E5EBE2` | 6.11 | Pass, component boundary |
-| ToTD return link `#B33614` | ToTD card `#F8E8DE` | 5.09 | Pass, normal text |
 
-### Distinguishing links from adjacent text (1.4.1)
+### Thought of the Day
 
-When colour alone separates a link from surrounding text, the two colours need
-at least 3:1 contrast with each other. None of these pairs reaches it.
-
-| Link colour | Adjacent text | Ratio | Result |
+| Foreground | Background | Ratio | Result |
 | --- | --- | --- | --- |
-| Deep Mineral Green `#215F55` | Oxford Blue `#163B60` | 1.55 | **Fail** as a colour-only cue |
-| Deep Mineral Green `#215F55` | Muted Grey `#666865` | 1.32 | **Fail** as a colour-only cue |
-| ToTD return link `#B33614` | Oxford Blue `#163B60` | 1.89 | **Fail** as a colour-only cue |
+| Thought text `#163B60` | `#E9E7F5` | 9.41 | Pass, normal text |
+| Heading `#62528F` | `#E9E7F5` | 5.51 | Pass, normal text |
+| Return link `#62528F` | `#E9E7F5` | 5.51 | Pass, normal text |
+| Metadata `#666865` | `#E9E7F5` | 4.61 | Pass, normal text |
 
-### Surfaces, states and boundaries
+### Saved-question cards
+
+| Foreground | Eucalyptus `#D3E3DE` | Ocean `#D4E1E8` | Result |
+| --- | --- | --- | --- |
+| Question text `#163B60` | 8.65 | 8.60 | Pass, normal text |
+| Eucalyptus source label `#306B57` | 4.70 | — | Pass, normal text |
+| Ocean source label `#345F74` | — | 5.18 | Pass, normal text |
+| Card metadata `#5F615E` | 4.71 | 4.69 | Pass, normal text |
+
+The Eucalyptus source label and the card metadata pass with a small margin.
+Do not lighten them, or darken the card backgrounds, without a new check.
+
+### Distinguishing states and links by colour (1.4.1)
+
+When colour alone separates a link or state from adjacent text, the two colours
+need at least 3:1 contrast with each other.
+
+| Colour | Adjacent colour | Ratio | Result |
+| --- | --- | --- | --- |
+| Active navigation `#163B60` | Inactive navigation `#3F5E7A` | 1.69 | **Fail** as a colour-only cue |
+| ToTD return link `#62528F` | Thought text `#163B60` | 1.71 | **Fail** as a colour-only cue |
+| ToTD return link `#62528F` | Metadata `#666865` | 1.20 | **Fail** as a colour-only cue |
+
+The return link is currently underlined by the browser default, which is a
+non-colour cue. The active navigation item has no non-colour visual cue; see
+"Unresolved accessibility requirements".
+
+### Surfaces and boundaries
 
 | Element | Against | Ratio | Assessment |
 | --- | --- | --- | --- |
-| Selected navigation `#DDEBE7` | Sidebar `#E5EBE2` | 1.01 | **Fails** if the background is the only selected-state indicator. The two colours are almost indistinguishable. |
-| Selected navigation `#DDEBE7` | Warm Ivory `#FAF6EC` | 1.14 | Same concern |
-| Pale Sage card `#E5EBE2` | Warm Ivory `#FAF6EC` | 1.12 | Acceptable for visual grouping. **Fails** if the fill is the only boundary of an interactive card. |
-| ToTD card `#F8E8DE` | Warm Ivory `#FAF6EC` | 1.11 | Same as above |
+| Eucalyptus card `#D3E3DE` | Warm Ivory `#FAF6EC` | 1.23 | Acceptable for visual grouping. **Fails** if the fill is the only boundary of an interactive card. |
+| Ocean card `#D4E1E8` | Warm Ivory `#FAF6EC` | 1.24 | Same as above |
+| Eucalyptus card `#D3E3DE` | Ocean card `#D4E1E8` | 1.00 | The two differ in hue only. Acceptable, because the alternation carries no meaning. |
+| ToTD card `#E9E7F5` | Warm Ivory `#FAF6EC` | 1.13 | Acceptable for visual grouping |
+| ToTD border `#D7D2E8` | Warm Ivory `#FAF6EC` | 1.36 | Decorative only |
+| ToTD border `#D7D2E8` | ToTD card `#E9E7F5` | 1.21 | Decorative only |
 | Warm Stone border `#D7D0C3` | Warm Ivory `#FAF6EC` | 1.42 | Acceptable for decorative dividers. **Fails** as the boundary of an input or control. |
 | Warm Stone border `#D7D0C3` | Pale Sage `#E5EBE2` | 1.26 | Same as above |
-| ToTD border `#E8D0C4` | Warm Ivory `#FAF6EC` | 1.37 | Decorative only |
-| ToTD border `#E8D0C4` | ToTD card `#F8E8DE` | 1.23 | Decorative only |
 
-### Decorative and graphic elements
+### Decorative elements (exempt)
+
+These elements carry no information, so the 3:1 requirement of 1.4.11 does not
+apply. They must stay decorative.
 
 | Element | Against | Ratio | Assessment |
 | --- | --- | --- | --- |
-| Sage Accent stripe `#528278` | Pale Sage `#E5EBE2` | 3.59 | Decorative. It would also meet 3:1 if it carried meaning. |
-| Sage Accent stripe `#528278` | Warm Ivory `#FAF6EC` | 4.03 | Same as above |
-| ToTD quotation mark `#B33614` | ToTD card `#F8E8DE` | 5.09 | Decorative |
+| Eucalyptus stripe `#6C9B8B` | Eucalyptus card `#D3E3DE` | 2.36 | Decorative only |
+| Eucalyptus stripe `#6C9B8B` | Warm Ivory `#FAF6EC` | 2.90 | Decorative only |
+| Ocean stripe `#6C8D9D` | Ocean card `#D4E1E8` | 2.65 | Decorative only |
+| Ocean stripe `#6C8D9D` | Warm Ivory `#FAF6EC` | 3.28 | Decorative only |
+| ToTD quotation mark `#62528F` | ToTD card `#E9E7F5` | 5.51 | Decorative |
+| Navigation hover outline `#FFFFFF` | Pale Sage `#E5EBE2` | 1.21 | Decorative emphasis. The glyph fill keeps 9.47. |
 | Warm Coral `#E47D5A` | Warm Ivory `#FAF6EC` | 2.64 | Decorative only |
 | Warm Coral `#E47D5A` | Pale Sage `#E5EBE2` | 2.35 | Decorative only |
-| Warm Coral `#E47D5A` | ToTD card `#F8E8DE` | 2.38 | Decorative only |
+| Warm Coral `#E47D5A` | ToTD card `#E9E7F5` | 2.33 | Decorative only |
 
-Warm Coral does not reach 3:1 on any selected surface. Do not use it for text,
-icons that carry meaning, or control boundaries.
-
-Sage Accent is not a text or button colour. White text on it would be 4.35,
-which fails for normal text.
+The card stripes do not reach 3:1 against their cards. They must not be used
+to indicate status or any other meaning. Warm Coral does not reach 3:1 on any
+selected surface. Do not use it for text, icons that carry meaning, or control
+boundaries.
 
 ### Summary
 
-All selected text, link, label and button colour pairs meet WCAG AA on their
+All current text, link, label and button colour pairs meet WCAG AA on their
 intended surfaces. The remaining issues concern states and boundaries, not the
 selected colours.
 
+## Superseded treatments
+
+These values were approved earlier and are no longer used by the current
+styles. They are kept for reference only.
+
+### Coral Thought of the Day treatment
+
+Superseded by the Blue Violet palette. Warm Coral `#E47D5A` itself remains the
+original brand accent.
+
+| Role | HEX | RGB |
+| --- | --- | --- |
+| Card background | `#F8E8DE` | 248, 232, 222 |
+| Heading, quotation mark, return link | `#B33614` | 179, 54, 20 |
+| Thought text | `#163B60` | 22, 59, 96 |
+| Source metadata | `#666865` | 102, 104, 101 |
+| Card border | `#E8D0C4` | 232, 208, 196 |
+
+### Sage cards and navigation highlight
+
+| Former role | Name | HEX | Replaced by |
+| --- | --- | --- | --- |
+| Saved-question card background | Pale Sage | `#E5EBE2` | Eucalyptus and Ocean backgrounds. Pale Sage remains the sidebar background. |
+| Decorative card stripe | Sage Accent | `#528278` | Eucalyptus and Ocean stripes |
+| Card source label | Deep Mineral Green | `#215F55` | Eucalyptus and Ocean source labels |
+| Card metadata | Muted Grey | `#666865` | Card metadata `#5F615E` |
+| Selected navigation background | Soft Sage | `#DDEBE7` | Full Oxford Blue text without a background |
+| "Saved questions" heading | Deep Mineral Green | `#215F55` | Oxford Blue `#163B60` |
+
 ## Unresolved accessibility requirements
 
-These must be resolved before the frontend implements the affected elements.
-They require design decisions, not colour changes.
+These must be resolved before a production frontend implements the affected
+elements. They require design decisions, not colour changes.
 
-1. **Active navigation.** The contrast between Soft Sage and Pale Sage is 1.01.
-   The selected item needs a non-colour or higher-contrast indicator, such as
-   a bar, a weight change or an icon, with at least 3:1 against the adjacent
-   colours.
-2. **Keyboard focus.** The visible focus indicator is not defined. It must
-   reach at least 3:1 against the adjacent colours on every surface where
-   focus can appear.
+1. **Active navigation.** The active item differs from inactive items only by
+   text colour (1.69) and `aria-current` for assistive technology. It needs a
+   visible non-colour cue, such as a bar, a weight change or an icon, or a
+   colour difference of at least 3:1.
+2. **Keyboard focus.** The playground relies on the browser's default focus
+   indicator. A designed indicator is not defined. It must reach at least 3:1
+   against the adjacent colours on every surface where focus can appear.
 3. **Link underlining.** Links inside body text, including the Thought of the
    Day return link, cannot be distinguished from adjacent text by colour alone
-   (1.32–1.89). They need an underline or another non-colour cue.
+   (1.20–1.71). They need an underline or another non-colour cue. The
+   playground keeps the browser default underline, but this is not yet a
+   documented design decision.
 4. **Interactive boundaries.** Warm Stone borders (1.26–1.42) and card fills
-   (1.11–1.12) stay below 3:1. Inputs, interactive cards and other controls
+   (1.13–1.24) stay below 3:1. Inputs, interactive cards and other controls
    need a boundary or another cue that reaches 3:1.
 
 ## Open items
