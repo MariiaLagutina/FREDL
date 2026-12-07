@@ -95,6 +95,10 @@ body {
   --capture-card-border: #c9cfc5;
 }
 
+.app--sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Sidebar */
 
 .sidebar {
@@ -321,6 +325,30 @@ body {
   align-items: start;
   min-width: 0;
   padding: var(--space-xl) var(--zone-gap) var(--main-padding-bottom);
+}
+
+.main--reading {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: 100vh;
+  height: 100dvh;
+  padding: var(--space-s) var(--space-m);
+  overflow: hidden;
+}
+
+.reading-host {
+  display: contents;
+}
+
+.reading-host[hidden] {
+  display: none;
+}
+
+.reading-loading {
+  margin: 0;
+  color: var(--muted-grey);
+  font-size: 15px;
 }
 
 .page-header {

@@ -1,7 +1,7 @@
-// Main navigation of the playground. Only "My questions" exists; the other
-// entries do nothing yet. "Search" is reserved for a future workspace for
-// retrieving English-language scientific literature; it is not connected to
-// any retrieval and shows no results.
+// Main navigation of the playground. "My questions" and "Reading" are active
+// sections; the other entries are reserved placeholders. "Search" is reserved
+// for a future workspace for retrieving English-language scientific literature;
+// it is not connected to any retrieval and shows no results.
 
 export const NAVIGATION = [
   'My library',
@@ -13,4 +13,10 @@ export const NAVIGATION = [
   'Reading stats',
 ] as const
 
-export const ACTIVE_SECTION: (typeof NAVIGATION)[number] = 'My questions'
+export type NavigationItem = (typeof NAVIGATION)[number]
+
+export const DEFAULT_SECTION: NavigationItem = 'My questions'
+
+export function isImplementedSection(item: NavigationItem): item is 'Reading' | 'My questions' {
+  return item === 'Reading' || item === 'My questions'
+}
