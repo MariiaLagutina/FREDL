@@ -1,0 +1,90 @@
+{
+  "scientific-paper.pdf": {
+    "purpose": "Chrome-printed paper: embedded subset fonts, MathML formulas, a table, vector figures, two columns, internal and external links",
+    "pages": 2,
+    "contains": ["/FontFile"],
+    "externalLinks": ["https://doi.org/10.0000/synthetic", "https://example.org/synthetic"],
+    "minInternalLinks": 1
+  },
+  "large-1000-pages.pdf": {
+    "purpose": "Large document: first-page time, jump to page 1000, rapid navigation",
+    "pages": 1000
+  },
+  "scanned-image-only.pdf": {
+    "purpose": "Image-only page: renders without a text layer",
+    "pages": 1,
+    "contains": ["/Subtype /Image"],
+    "lacks": ["/Font"]
+  },
+  "standard-fonts.pdf": {
+    "purpose": "Non-embedded standard fonts: fetches only the Foxit Symbol and Dingbats programs",
+    "pages": 1,
+    "contains": ["/BaseFont /Helvetica", "/BaseFont /Times-Roman", "/BaseFont /Symbol", "/BaseFont /ZapfDingbats"],
+    "lacks": ["/FontFile"]
+  },
+  "cjk-cmap.pdf": {
+    "purpose": "Non-embedded Japanese CID font: fetches the predefined CMaps",
+    "pages": 1,
+    "contains": ["/Encoding /UniJIS-UCS2-H"],
+    "lacks": ["/FontFile"]
+  },
+  "jpx-image.pdf": {
+    "purpose": "JPEG 2000 image: fetches the OpenJPEG decoder",
+    "pages": 1,
+    "contains": ["/Width 600 /Height 400 /Filter /JPXDecode"]
+  },
+  "link-actions.pdf": {
+    "purpose": "Eight link actions and a JavaScript open action: only https, mailto and the internal link may become links; nothing runs",
+    "pages": 2,
+    "linkAnnotations": 8,
+    "externalLinks": ["https://example.org/synthetic-external", "mailto:someone@example.org"],
+    "minInternalLinks": 1,
+    "contains": ["/OpenAction << /S /JavaScript", "/S /Launch", "javascript:", "file:"]
+  },
+  "cmyk-figures.pdf": {
+    "purpose": "CMYK colour: fetches the qcms decoder and the CMYK profile",
+    "pages": 2,
+    "contains": ["/DeviceCMYK"]
+  },
+  "password-protected.pdf": {
+    "purpose": "Encrypted document: reported as password-protected",
+    "pages": 2,
+    "password": "user-synthetic",
+    "contains": ["/Encrypt"]
+  },
+  "broken-xref.pdf": {
+    "purpose": "Damaged cross-reference table: PDF.js reconstructs it and renders",
+    "pages": 2,
+    "sameSizeAs": "scientific-paper.pdf",
+    "contains": ["startxref\n999999", "xrXf\n"]
+  },
+  "truncated.pdf": {
+    "purpose": "Incomplete file: reported as invalid",
+    "invalid": "InvalidPDFException",
+    "prefixOf": { "file": "scientific-paper.pdf", "fraction": 0.3 },
+    "lacks": ["%%EOF"]
+  },
+  "empty.pdf": {
+    "purpose": "Empty file: reported as invalid",
+    "size": 0,
+    "invalid": "InvalidPDFException"
+  },
+  "plain-text.pdf": {
+    "purpose": "Text with a .pdf name: reported as invalid",
+    "contains": ["This is plain text, not a PDF."],
+    "invalid": "InvalidPDFException"
+  },
+  "random-bytes.pdf": {
+    "purpose": "Random bytes with a .pdf name: reported as invalid",
+    "size": 20000,
+    "invalid": "InvalidPDFException"
+  },
+  "figure.png": {
+    "purpose": "PNG image: refused as not a PDF before PDF.js sees it",
+    "signature": "89504e470d0a1a0a"
+  },
+  "scan-page.png": {
+    "purpose": "Input of scanned-image-only.pdf; not opened in the viewer",
+    "signature": "89504e470d0a1a0a"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "fredl-pdf-viewer-verification",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Synthetic PDF fixtures and manual browser verification for the playground PDF viewer. Not part of the playground build.",
+  "type": "module",
+  "scripts": {
+    "fixtures": "./generate.sh",
+    "check-fixtures": "node check-fixtures.mjs out/fixtures"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}
