@@ -1,7 +1,6 @@
 /*
  * FREDL visual playground.
  * Colours: docs/design/colour-palette.md. Typography: docs/design/typography.md.
- * Values controlled by the design panel are CSS variables set on .app.
  */
 
 :root {
@@ -46,7 +45,7 @@
   --space-l: clamp(24px, 2.2222vw, 40px); /* 32px at 1440 */
   --space-xl: clamp(32px, 3.3333vw, 64px); /* 48px at 1440 */
 
-  /* Heading hierarchy: page 28 (design setting), section 24, card title 20. */
+  /* Heading hierarchy: page 28 (--page-heading-size), section 24, card title 20. */
   --type-section: 24px;
   --type-card-title: 20px;
 
@@ -69,6 +68,22 @@ body {
 }
 
 .app {
+  /* Approved layout and type values (FE-VISUAL.3). */
+  --mascot-size: 171px;
+  --wordmark-size: 40px;
+  --wordmark-weight: 700;
+  --wordmark-letter-spacing: 1px;
+  --mascot-wordmark-gap: 5px;
+  --sidebar-width: 264px;
+  --page-heading-size: 28px;
+  --thought-size: 17px;
+  --card-padding: 20px;
+  --card-gap: 16px;
+  --nav-font-size: 22px;
+  --nav-font-weight: 600;
+  --nav-padding-y: 10px;
+  --nav-gap: 6px;
+
   /* Lets .main size its gaps from the page width without the scrollbar. */
   container-type: inline-size;
 
@@ -238,21 +253,61 @@ body {
   --main-padding-bottom: 96px;
 
   /*
-   * Quick capture geometry. The page header has explicit line heights, so its
-   * height and the top of Thought of the Day are known here. The cards are
-   * square; their size follows the width share of the column and the height
-   * left below that line, keeping a bottom margin equal to the top padding.
+   * Quick capture geometry. The page header is the one-line page heading with
+   * an explicit line height, so its height and the top of Thought of the Day
+   * are known here. The cards are square; their size follows the width share
+   * of the column and the height left below that line, keeping a bottom margin
+   * equal to the top padding.
    */
-  --header-height: calc(
-    var(--eyebrow-size) * 1.25 + 8px + var(--page-heading-size) * 1.2 + 8px + 15px * 1.5
+  --header-height: calc(var(--page-heading-size) * 1.2);
+  /*
+   * Thinking-retriever illustration. The dog sits on the New question card
+   * (2px above its border) and the "Quick capture" heading is centred on the
+   * dog's height, to its left. --illustration-size is a reference size: the
+   * visible drawing (thought cloud to paws) is 0.862 × size high and about
+   * 0.775 × size wide. The dog's middle, at chest level, lies 0.3363 × size
+   * above its paws, and at that height the dog reaches at most 0.4361 × size
+   * left of the drawing's right edge. The source image and its crop are
+   * described at .quick-capture__illustration. The heading text ends about
+   * 203px into the column; with a 12px gap the dog needs a column of at
+   * least 215px + 0.4361 × size.
+   *
+   * The column is as wide as the cards, which are limited by the width share
+   * and by the height left below the illustration. The size is the smallest
+   * of:
+   * - 308px;
+   * - what fits beside the heading at the width share;
+   * - what fits beside the heading when the cards are limited by height.
+   *   With R = 100dvh - 2 × --space-xl - (header - heading line) - 2px -
+   *   --card-gap, the cards measure (R - 0.862 × size) / 2, which gives
+   *   size <= (R - 430px) / 1.7442.
+   * Below 110px the illustration is not shown at all (size 0), and the
+   * workspace geometry is exactly as without it.
+   */
+  --capture-width-share: clamp(272px, 21cqw, 440px);
+  --illustration-fit: min(
+    308px,
+    (var(--capture-width-share) - 215px) / 0.4361,
+    (
+        100dvh - 2 * var(--space-xl) - var(--header-height) + var(--type-section) * 1.25 - 2px -
+          var(--card-gap) - 430px
+      ) /
+      1.7442
   );
-  --workspace-cards-top: calc(var(--space-xl) + var(--header-height) + var(--space-m));
+  --illustration-size: clamp(0px, (var(--illustration-fit) - 110px) * 1000, var(--illustration-fit));
+  /* Height the illustration adds above the heading line. */
+  --illustration-extra: max(0px, var(--illustration-size) * 0.862 - var(--type-section) * 1.25);
+  /* 2px between the paws and the card; without the illustration, --space-m. */
+  --illustration-below: clamp(2px, var(--space-m) - var(--illustration-size) * 1000, var(--space-m));
+  --workspace-cards-top: calc(
+    var(--space-xl) + var(--header-height) + var(--illustration-extra) + var(--illustration-below)
+  );
   --workspace-bottom: var(--space-xl);
   --card-size-by-height: max(
     220px,
     (100dvh - var(--workspace-cards-top) - var(--workspace-bottom) - var(--card-gap)) / 2
   );
-  --quick-capture-width: min(clamp(272px, 21cqw, 440px), var(--card-size-by-height));
+  --quick-capture-width: min(var(--capture-width-share), var(--card-size-by-height));
   --zone-gap: max(
     clamp(32px, 4cqw, 96px),
     (100cqw - var(--sidebar-width) - var(--content-max-width) - var(--quick-capture-width)) / 3
@@ -280,30 +335,13 @@ body {
   min-width: 0;
 }
 
-.eyebrow {
-  margin: 0 0 8px;
-  line-height: 1.25;
-  color: var(--deep-mineral-green);
-  font-size: var(--eyebrow-size);
-  font-weight: var(--eyebrow-weight);
-  letter-spacing: var(--eyebrow-letter-spacing);
-  text-transform: uppercase;
-}
-
 .page-heading {
-  margin: 0 0 8px;
+  margin: 0;
   line-height: 1.2;
   color: var(--oxford-blue);
   font-family: var(--font-brand);
   font-size: var(--page-heading-size);
   font-weight: 700;
-}
-
-.page-intro {
-  margin: 0;
-  line-height: 1.5;
-  color: var(--muted-grey);
-  font-size: 15px;
 }
 
 /* Thought of the Day */
@@ -316,8 +354,17 @@ body {
   background-color: var(--totd-background);
 }
 
+/* Heading and the "Example" label on one line. */
+.totd__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
 .totd__heading {
-  margin: 0 0 12px;
+  margin: 0;
   color: var(--totd-accent);
   font-family: var(--font-brand);
   font-size: 18px;
@@ -371,10 +418,6 @@ body {
   margin-bottom: var(--space-l);
 }
 
-.saved__heading {
-  margin-bottom: 16px;
-}
-
 .saved__empty {
   margin: 0;
   color: var(--muted-grey);
@@ -401,6 +444,12 @@ body {
   font-weight: 700;
 }
 
+/* Same gap above the first card, the empty message and the error. Declared
+   after .section-heading, whose margin reset would otherwise override it. */
+.saved__heading {
+  margin-bottom: var(--space-m);
+}
+
 .button-primary {
   padding: 10px 18px;
   border: 0;
@@ -416,6 +465,25 @@ body {
 .button-primary:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+/* Permanent deletion only. Uses the existing error colour (#9B3B2F, 6.86:1
+   with White). */
+.button-danger {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background-color: #9b3b2f;
+  color: var(--white);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button-danger:focus-visible {
+  outline: 2px solid #9b3b2f;
+  outline-offset: 2px;
 }
 
 .button-secondary {
@@ -477,12 +545,9 @@ body {
   font-size: 13px;
 }
 
-.question-card__source {
-  color: var(--card-source);
-  font-weight: 600;
-}
-
+/* The date keeps its place on the right; the language is no longer shown. */
 .question-card__date {
+  margin-left: auto;
   color: var(--card-meta);
 }
 
@@ -507,37 +572,171 @@ body {
   font-weight: 600;
 }
 
-/* Synthetic examples: visibly separate from the user's records. */
+/*
+ * Actions menu of a user-created card (upper-right corner). The button sits
+ * on the first line of the question; the question text reserves its width
+ * plus a 16px gap, so the two never overlap. No background, border or shadow
+ * at rest; hover and focus use the same treatment as the Quick capture
+ * controls.
+ */
+.question-card--own {
+  position: relative;
+}
 
-.examples__heading {
-  margin: 0 0 4px;
-  color: var(--muted-grey);
-  font-family: var(--font-brand);
+.question-card--own .question-card__text {
+  padding-right: 36px;
+}
+
+.question-card__actions {
+  position: absolute;
+  /* Centres the 32px button on the first 26px line of the question. */
+  top: calc(var(--card-padding) - 3px);
+  right: 8px;
+}
+
+.question-card__menu-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--deep-mineral-green);
+  cursor: pointer;
+}
+
+.question-card__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 2;
+  min-width: 200px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--capture-card-border);
+  border-radius: 8px;
+  background-color: var(--warm-ivory);
+  list-style: none;
+}
+
+.question-card__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--oxford-blue);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.question-card__menu-button:hover,
+.question-card__menu-button[aria-expanded='true'],
+.question-card__menu-item:hover,
+.question-card__menu-item:focus-visible {
+  background-color: color-mix(in srgb, var(--deep-mineral-green) 10%, transparent);
+}
+
+.question-card__menu-button:focus-visible,
+.question-card__menu-item:focus-visible {
+  outline: 2px solid var(--deep-mineral-green);
+  outline-offset: 1px;
+}
+
+/* Receives focus after a deletion only to continue from a known place. */
+.saved__heading:focus {
+  outline: none;
+}
+
+/*
+ * Saved-record tabs (more than five records in a category). Inter labels at a
+ * constant size and weight; the selected tab is Oxford Blue with a Deep
+ * Mineral Green underline, the other tab uses the muted Oxford Blue of the
+ * inactive navigation. No background, border or shadow. The gap to the first
+ * card is the same --space-m as below a section heading.
+ */
+.saved-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-bottom: var(--space-m);
+}
+
+.saved-tabs__tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background-color: transparent;
+  color: color-mix(in srgb, var(--oxford-blue) 80%, var(--warm-ivory));
+  font-family: var(--font-ui);
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
 }
 
-.examples__note {
-  margin: 0 0 16px;
+.saved-tabs__tab:hover,
+.saved-tabs__tab[aria-selected='true'] {
+  color: var(--oxford-blue);
+}
+
+.saved-tabs__tab[aria-selected='true'] {
+  border-bottom-color: var(--deep-mineral-green);
+}
+
+.saved-tabs__tab:focus-visible {
+  outline: 2px solid var(--deep-mineral-green);
+  outline-offset: 2px;
+}
+
+.saved-tabs__count {
   color: var(--muted-grey);
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-.question-card--synthetic {
-  border-left-style: dashed;
+@media (prefers-reduced-motion: no-preference) {
+  .saved-tabs__tab {
+    transition: color 120ms ease-out;
+  }
 }
 
-.question-card__badge {
-  display: inline-block;
-  margin-bottom: 8px;
+/* Thought of the Day example label; never shown on the user's own records. */
+.totd__badge {
   padding: 2px 8px;
-  border: 1px dashed var(--card-stripe);
+  border: 1px dashed var(--totd-accent);
   border-radius: 999px;
-  color: var(--card-meta);
+  color: var(--totd-accent);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* Text for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Quick capture column */
@@ -572,12 +771,59 @@ body {
   top: var(--space-xl);
   max-height: calc(100dvh - var(--space-xl) - var(--workspace-bottom));
   overflow-y: auto;
-  /* Puts the heading's bottom one --space-m above the first card. */
+  /* Without the illustration, puts the heading's bottom on the page header's bottom line. */
   padding-top: calc(var(--header-height) - var(--type-section) * 1.25);
 }
 
+/*
+ * Illustration and heading as one block. The dog sits on the New question
+ * card, its right edge level with the card's right edge; the thought cloud
+ * rises above the heading, which is centred on the dog's height in the empty
+ * left part of the image.
+ */
+.quick-capture__intro {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: calc(var(--illustration-size) * 0.862);
+  margin-bottom: var(--illustration-below);
+}
+
+/*
+ * The box is the visible drawing, so its right and bottom edges are the dog's
+ * right edge and paws. Source image: 920 × 1024 px; its visible pixels
+ * (alpha above 8 of 255) span x 6–913 and y 7–1016, a 908 × 1010 px drawing.
+ * One source pixel is --illustration-px, chosen so the drawing is
+ * 0.862 × --illustration-size high. The image keeps its natural aspect ratio;
+ * only the transparent 6–7px margins (with a faint fringe of at most 3%
+ * opacity) fall outside the box.
+ */
+.quick-capture__illustration {
+  --illustration-px: calc(var(--illustration-size) * 0.862 / 1010);
+
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--illustration-px) * 908);
+  height: calc(var(--illustration-px) * 1010);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.quick-capture__illustration img {
+  position: absolute;
+  top: calc(var(--illustration-px) * -7);
+  left: calc(var(--illustration-px) * -6);
+  width: calc(var(--illustration-px) * 920);
+  max-width: none;
+  height: calc(var(--illustration-px) * 1024);
+  filter: var(--illustration-filter, none);
+}
+
 .quick-capture__heading {
-  margin-bottom: var(--space-m);
+  position: relative;
+  /* Centres the heading line on the dog's middle (0 without the illustration). */
+  margin-bottom: max(0px, var(--illustration-size) * 0.3363 - var(--type-section) * 1.25 / 2);
   line-height: 1.25;
   /* Starts on the line of the cards' inner content (border + padding). */
   padding-left: calc(1px + var(--capture-card-padding));
@@ -788,6 +1034,55 @@ body {
   resize: vertical;
 }
 
+/*
+ * Expanded editor field with a microphone in its lower-right corner, inside
+ * the field's boundary. The text column ends before the control, so text and
+ * microphone never overlap while typing, scrolling or resizing. The control
+ * stays clear of the resize handle and of the scrollbar.
+ */
+.question-form__field {
+  position: relative;
+}
+
+.question-form__input--voice {
+  display: block;
+  /* 18px inset + 32px control + 10px clear space before the text. */
+  padding-right: 60px;
+}
+
+.question-form__voice {
+  position: absolute;
+  right: 18px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--deep-mineral-green);
+}
+
+/* The same unavailable state as the Quick capture microphones. */
+.question-form__voice[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.question-form__voice:focus-visible {
+  outline: 2px solid var(--deep-mineral-green);
+  outline-offset: 2px;
+}
+
+.question-form__message {
+  margin: 0;
+  color: var(--oxford-blue);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
 .question-form__input--question {
   font-family: var(--font-reading);
   font-size: 17px;
@@ -806,112 +1101,11 @@ body {
   margin-top: 8px;
 }
 
-.question-form__notice {
-  margin: 4px 0 0;
-  color: var(--muted-grey);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
 .question-form__actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
   margin-top: 16px;
-}
-
-/* Temporary design controls (not part of the design) */
-
-.design-panel {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 10;
-  width: 320px;
-  max-height: calc(100vh - 32px);
-  display: flex;
-  flex-direction: column;
-  border: 1px solid #b9b9b9;
-  border-radius: 8px;
-  background-color: #ffffff;
-  box-shadow: 0 4px 16px rgb(0 0 0 / 15%);
-  color: #222222;
-  font-family: system-ui, sans-serif;
-  font-size: 13px;
-}
-
-.design-panel:not(.design-panel--open) {
-  width: auto;
-}
-
-.design-panel__toggle {
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  font: inherit;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-}
-
-.design-panel__body {
-  overflow-y: auto;
-  padding: 0 12px 12px;
-}
-
-.design-panel__note {
-  margin: 0 0 8px;
-  color: #555555;
-}
-
-.design-panel__group {
-  margin: 0 0 12px;
-  padding: 8px;
-  border: 1px solid #dddddd;
-  border-radius: 6px;
-}
-
-.design-panel__group legend {
-  padding: 0 4px;
-  font-weight: 600;
-}
-
-.design-panel__control {
-  margin-bottom: 8px;
-}
-
-.design-panel__control label {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.design-panel__control output {
-  font-variant-numeric: tabular-nums;
-}
-
-.design-panel__control input {
-  width: 100%;
-}
-
-.design-panel__actions {
-  display: flex;
-  gap: 8px;
-}
-
-.design-panel__actions button {
-  flex: 1;
-  padding: 6px 8px;
-  font: inherit;
-  cursor: pointer;
-}
-
-.design-panel__export {
-  width: 100%;
-  margin-top: 8px;
-  font-family: ui-monospace, monospace;
-  font-size: 12px;
 }
 
 /*
@@ -940,6 +1134,19 @@ body {
     padding-top: 0;
   }
 
+  /*
+   * Quick capture spans the content width here: a fixed size, and the dog
+   * sits on the New question card, the first of the two.
+   */
+  .quick-capture {
+    --illustration-size: 165px;
+    --illustration-below: 2px;
+  }
+
+  .quick-capture__illustration {
+    right: calc((100% - var(--card-gap)) / 2 + var(--card-gap));
+  }
+
   .quick-capture__cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -954,5 +1161,9 @@ body {
 @media (max-width: 879px) {
   .quick-capture__cards {
     grid-template-columns: minmax(0, 340px);
+  }
+
+  .quick-capture__illustration {
+    right: calc(100% - min(340px, 100%));
   }
 }

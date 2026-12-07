@@ -46,14 +46,16 @@ evidence that the corresponding product feature exists.
 
 - The visual identity should be warm, calm, editorial and inspired by libraries.
 - Use the solid HEX values listed here. They are authoritative. Do not use
-  runtime transparency for card backgrounds. The only derived colour is the
-  inactive navigation text, which is defined as a fixed mix of two palette
-  colours (see "Sidebar navigation states").
-- Saved-question cards alternate Eucalyptus and Ocean. The Thought of the Day
-  card is Blue Violet, so it stays distinguishable from both.
+  runtime transparency for card backgrounds. The only derived colours are the
+  inactive navigation text and the unselected saved-record tab, each defined
+  as a fixed mix of two palette colours (see "Sidebar navigation states" and
+  "Saved-record tabs").
+- Saved-question and saved-thought cards alternate Eucalyptus and Ocean. The
+  Thought of the Day card is Blue Violet, so it stays distinguishable from
+  both.
 - Card colours do not carry meaning. See "Saved-question cards".
 - Deep Mineral Green is the functional accent for primary actions and the
-  "Your learning space" label. Source labels use the colour of their card.
+  Quick capture icons and controls. Source labels use the colour of their card.
   Deep Mineral Green is not used inside the Thought of the Day card.
 - Warm Coral `#E47D5A` is kept as the original brand accent. It is decorative
   and is not used for text.
@@ -67,7 +69,7 @@ evidence that the corresponding product feature exists.
 | Application background | Warm Ivory | `#FAF6EC` | 250, 246, 236 |
 | Sidebar background | Pale Sage | `#E5EBE2` | 229, 235, 226 |
 | Headings, primary text, active navigation | Oxford Blue | `#163B60` | 22, 59, 96 |
-| Primary actions, the "Your learning space" label, Quick capture icons and navigation paw prints | Deep Mineral Green | `#215F55` | 33, 95, 85 |
+| Primary actions, Quick capture icons and navigation paw prints | Deep Mineral Green | `#215F55` | 33, 95, 85 |
 | Secondary text outside saved-question cards | Muted Grey | `#666865` | 102, 104, 101 |
 | Borders and dividers | Warm Stone | `#D7D0C3` | 215, 208, 195 |
 | Button text | White | `#FFFFFF` | 255, 255, 255 |
@@ -81,16 +83,14 @@ current styles. See "Superseded treatments".
 | Element | Colour | HEX |
 | --- | --- | --- |
 | "My questions" page heading | Oxford Blue | `#163B60` |
-| "Saved questions" and "Quick capture" section headings | Oxford Blue | `#163B60` |
-| "New question" and "Quick note" card titles | Oxford Blue | `#163B60` |
-| "Your learning space" label | Deep Mineral Green | `#215F55` |
+| "Saved questions", "Saved thoughts" and "Quick capture" section headings | Oxford Blue | `#163B60` |
+| "New question" and "Quick thought" card titles | Oxford Blue | `#163B60` |
 | Primary button background ("Save question" in the expanded editor) | Deep Mineral Green | `#215F55` |
 | Primary button text | White | `#FFFFFF` |
 | Quick capture icons and controls | Deep Mineral Green | `#215F55` |
 
-All headings use Oxford Blue. Deep Mineral Green is reserved for the small
-label above the page heading, primary actions and the Quick capture icons and
-controls. The "Saved questions" heading was Deep Mineral Green before the
+All headings use Oxford Blue. Deep Mineral Green is reserved for primary
+actions and the Quick capture icons and controls. The "Saved questions" heading was Deep Mineral Green before the
 FE-VISUAL.5 revision. The former "New question" button in the Saved questions
 header is replaced by the "New question" card in Quick capture.
 
@@ -145,14 +145,16 @@ This component has its own colour roles. It does not use Deep Mineral Green.
 | Heading | `#62528F` | 98, 82, 143 |
 | Decorative quotation mark | `#62528F` | 98, 82, 143 |
 | Return link | `#62528F` | 98, 82, 143 |
+| "Example" label text and dashed border | `#62528F` | 98, 82, 143 |
 | Thought text | `#163B60` | 22, 59, 96 |
 | Source metadata | `#666865` | 102, 104, 101 |
 | Card border | `#D7D2E8` | 215, 210, 232 |
 
 ## Saved-question cards: Eucalyptus and Ocean
 
-Cards alternate throughout the saved-question list: odd-numbered cards are
-Eucalyptus and even-numbered cards are Ocean, counted in list order.
+Cards alternate throughout each saved-record list, "Saved questions" and
+"Saved thoughts" separately: odd-numbered cards are Eucalyptus and
+even-numbered cards are Ocean, counted in list order.
 
 | Role | Eucalyptus (odd) | Ocean (even) |
 | --- | --- | --- |
@@ -177,12 +179,31 @@ elsewhere, including the Thought of the Day metadata.
 The Eucalyptus source label was darkened from `#34745F` to `#306B57` for the
 same reason (4.15 → 4.70).
 
+## Saved-record tabs
+
+When either category holds more than five records, "Saved questions" and
+"Saved thoughts" become two tabs on Warm Ivory `#FAF6EC`. There is no
+background, border or shadow.
+
+| Element | Colour | Contrast on Warm Ivory |
+| --- | --- | --- |
+| Selected tab and hovered tab text | Oxford Blue `#163B60` | 10.64 |
+| Unselected tab text | Oxford Blue mixed 80% with 20% Warm Ivory, approximately `#44607C` (67.6, 96.4, 124.0) | 6.06 |
+| Selected tab underline (3px) | Deep Mineral Green `#215F55` | 6.87 |
+| Record count | Muted Grey `#666865` | 5.21 |
+| Keyboard focus outline (2px) | Deep Mineral Green `#215F55` | 6.87 |
+
+The unselected colour is computed as
+`color-mix(in srgb, #163B60 80%, #FAF6EC)`; `#44607C` is its nearest HEX
+value. All tab text passes 4.5:1.
+
 ## Brand assets
 
 | Asset | Path | Status |
 | --- | --- | --- |
 | Original brand lockup | `assets/brand/original/FREDL_brand_lockup_v1.png` | Original source asset, preserved byte for byte |
 | Canonical mascot | `assets/brand/mascot/FREDL_mascot_v1.png` | Approved brand asset, derived from the lockup without modification of mascot pixels |
+| Thinking-retriever illustration | `assets/brand/illustrations/thinking-retriever.png` | Decorative illustration for Quick capture, used as supplied. A separate drawing in the mascot's visual character family, not derived from the mascot's pixels. Provenance in `docs/design/my-questions-page.md`. |
 
 Mascot usage rules:
 
@@ -220,8 +241,7 @@ Thresholds (WCAG 2.1 / 2.2, level AA):
 | Foreground | Background | Ratio | Result |
 | --- | --- | --- | --- |
 | Oxford Blue `#163B60` (headings) | Warm Ivory `#FAF6EC` | 10.64 | Pass, normal text |
-| Deep Mineral Green `#215F55` ("Your learning space") | Warm Ivory `#FAF6EC` | 6.87 | Pass, normal text |
-| Muted Grey `#666865` (page intro) | Warm Ivory `#FAF6EC` | 5.21 | Pass, normal text |
+| Muted Grey `#666865` (secondary text, such as the empty-state message) | Warm Ivory `#FAF6EC` | 5.21 | Pass, normal text |
 | Oxford Blue `#163B60` (active and hover navigation) | Pale Sage `#E5EBE2` | 9.47 | Pass, normal text |
 | Inactive navigation `#3F5E7A` | Pale Sage `#E5EBE2` | 5.60 | Pass, normal text |
 | Card titles Oxford Blue `#163B60` | Pale Sage `#E5EBE2` | 9.47 | Pass, normal text |
@@ -356,6 +376,13 @@ Superseded by the FE-CORE.5 paw-print indicators. On hover, the label had a
 1.2px White `#FFFFFF` outline outside each glyph (a 2.4px text stroke painted
 beneath the fill) and was scaled to appear 2px larger. The active item had no
 indicator other than its colour.
+
+### Page header label and introduction
+
+Removed from the page on 6 December 2026 (FE-CORE.5). The "Your learning
+space" label above the page heading used Deep Mineral Green `#215F55` (6.87:1
+on Warm Ivory). The introduction "A place for thoughts worth returning to."
+used Muted Grey `#666865` (5.21:1 on Warm Ivory).
 
 ## Unresolved accessibility requirements
 

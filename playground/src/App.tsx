@@ -1,50 +1,184 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import mascotUrl from '../../assets/brand/mascot/FREDL_mascot_v1.png'
-import { DesignPanel } from './DesignPanel.tsx'
+import { QuestionEditorDialog, ThoughtEditorDialog } from './editors.tsx'
 import {
-  getCurrentVersion,
-  getDisplayText,
-  getOriginalVersion,
-  type Question,
-} from './domain/learning-memory/question.ts'
-import {
-  languageLabel,
+  browserCaptureEnvironment,
   loadCollection,
   type CollectionState,
+  type QuestionDraft,
 } from './learningMemory/questionCapture.ts'
-import type { QuestionStore } from './persistence/localQuestionStore.ts'
+import { editQuestion, questionToDraft } from './learningMemory/questionEditing.ts'
+import {
+  cancelDeletion,
+  confirmDeletion,
+  IDLE_DELETION,
+  requestDeletion,
+  type DeletionState,
+  type RecordKind,
+} from './learningMemory/recordDeletion.ts'
+import {
+  loadRememberedLayout,
+  rememberTabsLayout,
+  resolveLayout,
+  type SavedRecordsLayout,
+  type SavedRecordsTab,
+} from './learningMemory/savedRecordsView.ts'
+import {
+  editThought,
+  loadThoughtCollection,
+  thoughtToDraft,
+  type ThoughtCollectionState,
+  type ThoughtDraft,
+} from './learningMemory/thoughtCapture.ts'
+import { ACTIVE_SECTION, NAVIGATION } from './navigation.ts'
+import type { KeyValueStorage, QuestionStore } from './persistence/localQuestionStore.ts'
+import type { ThoughtStore } from './persistence/localThoughtStore.ts'
 import { QuickCapture } from './QuickCapture.tsx'
-import {
-  DEFAULT_SETTINGS,
-  settingsToCssVariables,
-  type DesignSettings,
-} from './designSettings.ts'
-import {
-  ACTIVE_SECTION,
-  NAVIGATION,
-  SAVED_QUESTIONS,
-  THOUGHT_OF_THE_DAY,
-} from './syntheticData.ts'
-
-// The temporary design controls are hidden by default (FE-CORE.5b). They can
-// still be opened for design work by adding "?design-controls" to the URL.
-const SHOW_DESIGN_CONTROLS = new URLSearchParams(globalThis.location?.search ?? '').has('design-controls')
+import { DeleteRecordDialog, recordListStartId, recordMenuButtonId, SavedRecords } from './SavedRecords.tsx'
+import { THOUGHT_OF_THE_DAY } from './syntheticData.ts'
 
 interface AppProps {
   questionStore: QuestionStore
+  thoughtStore: ThoughtStore
+  /** Storage for display preferences (the saved-records layout). */
+  preferenceStorage: () => KeyValueStorage
 }
 
-export function App({ questionStore }: AppProps) {
-  const [settings, setSettings] = useState<DesignSettings>(DEFAULT_SETTINGS)
-  // Loaded once at start-up. Loading never writes to storage.
-  const [collection, setCollection] = useState<CollectionState>(() => loadCollection(questionStore))
+/** An edit in progress in the expanded editor. Its draft is separate from Quick capture drafts. */
+type EditState =
+  | { readonly kind: 'question'; readonly recordId: string; readonly draft: QuestionDraft; readonly error: string | null }
+  | { readonly kind: 'thought'; readonly recordId: string; readonly draft: ThoughtDraft; readonly error: string | null }
 
-  const updateSetting = (key: keyof DesignSettings, value: number) => {
-    setSettings((current) => ({ ...current, [key]: value }))
+export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps) {
+  // Loaded once at start-up. Loading never writes to storage.
+  const [questions, setQuestions] = useState<CollectionState>(() => loadCollection(questionStore))
+  const [thoughts, setThoughts] = useState<ThoughtCollectionState>(() => loadThoughtCollection(thoughtStore))
+  const [deletion, setDeletion] = useState<DeletionState>(IDLE_DELETION)
+  const [editing, setEditing] = useState<EditState | null>(null)
+
+  // Saved-records layout: tab mode is entered at the first category with more
+  // than five records and then remembered, also after deletions and reloads.
+  const [rememberedLayout, setRememberedLayout] = useState<SavedRecordsLayout>(() =>
+    loadRememberedLayout(preferenceStorage),
+  )
+  const [selectedTab, setSelectedTab] = useState<SavedRecordsTab>('questions')
+  const layout = resolveLayout(
+    rememberedLayout,
+    questions.status === 'ready' ? questions.questions.length : 0,
+    thoughts.status === 'ready' ? thoughts.thoughts.length : 0,
+  )
+  useEffect(() => {
+    if (layout === 'tabs' && rememberedLayout !== 'tabs') {
+      // If storage is unavailable, tab mode still applies for this page.
+      rememberTabsLayout(preferenceStorage)
+      setRememberedLayout('tabs')
+    }
+  }, [layout, rememberedLayout, preferenceStorage])
+
+  // Where focus goes once a modal dialog has closed. While a modal dialog is
+  // open the rest of the page is inert and cannot take focus.
+  const focusAfterDialogRef = useRef<(() => void) | null>(null)
+  const dialogOpen = deletion.status === 'confirming' || editing !== null
+  useEffect(() => {
+    if (!dialogOpen && focusAfterDialogRef.current !== null) {
+      focusAfterDialogRef.current()
+      focusAfterDialogRef.current = null
+    }
+  }, [dialogOpen])
+
+  const focusAfterDialog = (elementId: string) => {
+    focusAfterDialogRef.current = () => document.getElementById(elementId)?.focus()
+  }
+
+  // Deletion
+
+  const cancelRecordDeletion = () => {
+    if (deletion.status === 'confirming') {
+      focusAfterDialog(recordMenuButtonId(deletion.kind, deletion.recordId))
+    }
+    setDeletion(cancelDeletion())
+  }
+
+  /** The list changes only after the deletion has been persisted. */
+  const confirmRecordDeletion = () => {
+    if (deletion.status !== 'confirming') {
+      return
+    }
+    const outcome = confirmDeletion(deletion, { questions: questionStore, thoughts: thoughtStore })
+    setDeletion(outcome.state)
+    if (outcome.questions !== undefined) {
+      setQuestions({ status: 'ready', questions: outcome.questions })
+    }
+    if (outcome.thoughts !== undefined) {
+      setThoughts({ status: 'ready', thoughts: outcome.thoughts })
+    }
+    if (outcome.state.status === 'idle') {
+      // The card and its menu button are gone; continue from the list start.
+      focusAfterDialog(recordListStartId(deletion.kind, layout))
+    }
+  }
+
+  // Editing
+
+  const startEditing = (kind: RecordKind, recordId: string) => {
+    if (kind === 'question' && questions.status === 'ready') {
+      const question = questions.questions.find((record) => record.id === recordId)
+      if (question !== undefined) {
+        setEditing({ kind, recordId, draft: questionToDraft(question), error: null })
+      }
+    }
+    if (kind === 'thought' && thoughts.status === 'ready') {
+      const thought = thoughts.thoughts.find((record) => record.id === recordId)
+      if (thought !== undefined) {
+        setEditing({ kind, recordId, draft: thoughtToDraft(thought), error: null })
+      }
+    }
+  }
+
+  /** Cancelling never reads or writes storage. */
+  const closeEditor = () => {
+    if (editing !== null) {
+      focusAfterDialog(recordMenuButtonId(editing.kind, editing.recordId))
+    }
+    setEditing(null)
+  }
+
+  /** Saves through the validated editing workflow; on failure the draft is kept. */
+  const saveEdit = () => {
+    if (editing === null) {
+      return
+    }
+    if (editing.kind === 'question') {
+      const result = editQuestion(questionStore, editing.recordId, editing.draft, browserCaptureEnvironment)
+      if (result.status === 'saved') {
+        setQuestions({ status: 'ready', questions: result.questions })
+      }
+      if (result.status === 'saved' || result.status === 'unchanged') {
+        closeEditor()
+        return
+      }
+      if (result.status === 'not-found') {
+        setQuestions({ status: 'ready', questions: result.questions })
+      }
+      setEditing({ ...editing, error: result.message })
+      return
+    }
+    const result = editThought(thoughtStore, editing.recordId, editing.draft, browserCaptureEnvironment)
+    if (result.status === 'saved') {
+      setThoughts({ status: 'ready', thoughts: result.thoughts })
+    }
+    if (result.status === 'saved' || result.status === 'unchanged') {
+      closeEditor()
+      return
+    }
+    if (result.status === 'not-found') {
+      setThoughts({ status: 'ready', thoughts: result.thoughts })
+    }
+    setEditing({ ...editing, error: result.message })
   }
 
   return (
-    <div className="app" style={settingsToCssVariables(settings) as CSSProperties}>
+    <div className="app">
       <nav className="sidebar" aria-label="Main navigation">
         <div className="lockup">
           <img
@@ -88,16 +222,18 @@ export function App({ questionStore }: AppProps) {
 
       <main className="main">
         <header className="page-header">
-          <p className="eyebrow">Your learning space</p>
           <h1 className="page-heading">My questions</h1>
-          <p className="page-intro">A place for thoughts worth returning to.</p>
         </header>
 
         <div className="main__content">
           <section className="totd" aria-labelledby="totd-heading">
-            <h2 id="totd-heading" className="totd__heading">
-              Thought of the Day
-            </h2>
+            <div className="totd__header">
+              <h2 id="totd-heading" className="totd__heading">
+                Thought of the Day
+              </h2>
+              {/* Thought of the Day is not implemented: the card shows a labelled example. */}
+              <span className="totd__badge">Example</span>
+            </div>
             <div className="totd__body">
               <span className="totd__quote" aria-hidden="true">
                 “
@@ -112,87 +248,75 @@ export function App({ questionStore }: AppProps) {
             </a>
           </section>
 
-          <section className="saved" aria-labelledby="saved-heading">
-            <h2 id="saved-heading" className="section-heading saved__heading">
-              Saved questions
-            </h2>
-
-            {collection.status === 'unavailable' ? (
-              <p className="saved__error" role="alert">
-                {collection.message}
-              </p>
-            ) : collection.questions.length === 0 ? (
-              <p className="saved__empty">
-                You have no saved questions yet. Use New question to write your first one.
-              </p>
-            ) : (
-              <ul className="question-list">
-                {[...collection.questions].reverse().map((question) => (
-                  <SavedQuestionCard key={question.id} question={question} />
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="examples" aria-labelledby="examples-heading">
-            <h2 id="examples-heading" className="examples__heading">
-              Synthetic examples
-            </h2>
-            <p className="examples__note">
-              Illustrative only. These are not your questions and are never saved.
-            </p>
-            <ul className="question-list">
-              {SAVED_QUESTIONS.map((question) => (
-                <li key={question.id} className="question-card question-card--synthetic">
-                  <span className="question-card__badge">Synthetic example</span>
-                  <p className="question-card__text">{question.text}</p>
-                  <div className="question-card__meta">
-                    <span className="question-card__source">{question.source}</span>
-                    <span className="question-card__date">{question.returnDate}</span>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <SavedRecords
+            layout={layout}
+            selectedTab={selectedTab}
+            onSelectTab={setSelectedTab}
+            questions={questions}
+            thoughts={thoughts}
+            onEdit={startEditing}
+            onDelete={(kind, recordId) => setDeletion(requestDeletion(kind, recordId))}
+          />
         </div>
 
+        {deletion.status === 'confirming' && (
+          <DeleteRecordDialog
+            kind={deletion.kind}
+            error={deletion.error}
+            onConfirm={confirmRecordDeletion}
+            onCancel={cancelRecordDeletion}
+          />
+        )}
+
+        {editing?.kind === 'question' && (
+          <QuestionEditorDialog
+            title="Edit question"
+            saveLabel="Save changes"
+            draft={editing.draft}
+            error={editing.error}
+            onChange={(field, value) =>
+              setEditing((current) =>
+                current?.kind === 'question' ? { ...current, draft: { ...current.draft, [field]: value } } : current,
+              )
+            }
+            onSave={saveEdit}
+            onClose={closeEditor}
+          />
+        )}
+
+        {editing?.kind === 'thought' && (
+          <ThoughtEditorDialog
+            title="Edit thought"
+            saveLabel="Save changes"
+            draft={editing.draft}
+            error={editing.error}
+            onChange={(field, value) =>
+              setEditing((current) =>
+                current?.kind === 'thought' ? { ...current, draft: { ...current.draft, [field]: value } } : current,
+              )
+            }
+            onSave={saveEdit}
+            onClose={closeEditor}
+          />
+        )}
+
         <QuickCapture
-          store={questionStore}
-          captureAvailable={collection.status === 'ready'}
-          onSaved={(questions) => setCollection({ status: 'ready', questions })}
+          questionStore={questionStore}
+          thoughtStore={thoughtStore}
+          questionCaptureAvailable={questions.status === 'ready'}
+          thoughtCaptureAvailable={thoughts.status === 'ready'}
+          onQuestionSaved={(saved) => {
+            setQuestions({ status: 'ready', questions: saved })
+            // Show the category that now holds the new record.
+            setSelectedTab('questions')
+          }}
+          onThoughtSaved={(saved) => {
+            setThoughts({ status: 'ready', thoughts: saved })
+            setSelectedTab('thoughts')
+          }}
         />
       </main>
-
-      {SHOW_DESIGN_CONTROLS && (
-        <DesignPanel
-          settings={settings}
-          onChange={updateSetting}
-          onReset={() => setSettings(DEFAULT_SETTINGS)}
-        />
-      )}
     </div>
-  )
-}
-
-const SAVED_ON = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-
-function SavedQuestionCard({ question }: { question: Question }) {
-  const original = getOriginalVersion(question)
-  const latestReason = question.contexts[question.contexts.length - 1]
-  return (
-    <li className="question-card">
-      <p className="question-card__text question-card__text--verbatim">{getDisplayText(question)}</p>
-      {latestReason !== undefined && (
-        <p className="question-card__context">
-          <span className="question-card__context-label">Why now: </span>
-          {latestReason.reason}
-        </p>
-      )}
-      <div className="question-card__meta">
-        <span className="question-card__source">{languageLabel(getCurrentVersion(question).text.originalLanguage)}</span>
-        <span className="question-card__date">Saved on {SAVED_ON.format(new Date(original.createdAt))}</span>
-      </div>
-    </li>
   )
 }
 
