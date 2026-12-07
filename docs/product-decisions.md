@@ -755,6 +755,16 @@ interface is not implemented. Font hosting revised by PD-012 (6 December 2026).
 Notices for bundled third-party code resolved on 6 December 2026; see
 [Third-party licence notices](#third-party-licence-notices).
 
+*Implementation status, 6 December 2026 (FE-CORE.5): the "My questions"
+page of the playground now captures and stores questions written by the
+user. The decision below is unchanged; see "Personal questions in the
+playground".*
+
+*Implementation status, 7 December 2026: the page also stores thoughts, edits
+and deletes saved records, and remembers a saved-record layout preference. The
+"Synthetic examples" section has been removed. The decision below is unchanged;
+see "Implementation clarification, 7 December 2026".*
+
 ### Context
 
 The colour palette, brand lockup and typography in `docs/design/` need to be
@@ -770,6 +780,14 @@ evaluation must not depend on the Python backend or on private library data.
 - The playground lives in an independent root-level `playground/` directory.
   It has no dependency on the Python backend.
 - The playground uses synthetic data only.
+  *Clarified 6 December 2026 (FE-CORE.5): the playground also stores
+  questions that the user writes. Synthetic examples stay in a separate,
+  labelled "Synthetic examples" section, are never saved, and are never
+  mixed with the user's own questions.*
+  *Updated 7 December 2026: the "Synthetic examples" section has been
+  removed. The only synthetic content left is the Thought of the Day example,
+  which is labelled "Example", is never saved and is never mixed with the
+  user's records.*
 - GitHub Pages is the future public demo target. The base path is
   configurable, and deployment is a separate step.
 - Fonts are hosted locally through Fontsource variable packages for Libre
@@ -885,6 +903,63 @@ playground. When the dependencies, the build tools or the fonts change:
   their checksums here;
 - keep the upstream font licences byte for byte and verify their checksums
   against [Typography](design/typography.md#upstream-file-provenance).
+
+### Personal questions in the playground
+
+*Added 6 December 2026 (FE-CORE.5).*
+
+- The playground stores a user's questions: the original wording verbatim,
+  the original language, an optional "Why now?" context and timestamps, in a
+  versioned format under the browser storage key
+  `fredl.learning-memory.questions`.
+- These questions are kept only in the `localStorage` of the current browser
+  profile. They are not sent to a server, and there is no export,
+  synchronisation or backup.
+- The playground remains a design evaluation application. It is not the
+  production frontend or a production research application, and its storage
+  format is not a production data model.
+- Public deployment remains a separate step, and the requirements of this
+  decision for it still apply. A public demo must not include private library
+  data or anyone's personal questions in the repository or the build, and a
+  visitor's questions must stay in that visitor's own browser.
+
+### Implementation clarification, 7 December 2026
+
+*Added 7 December 2026. This records how the decision is implemented. It does
+not change the decision or the requirements above.*
+
+- **Thoughts.** The playground also stores the user's thoughts: the original
+  wording verbatim, the original language and timestamps, under the browser
+  storage key `fredl.learning-memory.thoughts`.
+- **Independent formats.** Questions (`fredl.learning-memory.questions`) and
+  thoughts are stored separately, each with its own schema version; both are
+  currently version 1. Each is validated on its own: damaged data or a newer
+  version in one key is reported, left untouched and never written over, and
+  it does not block the other category.
+- **Editing and deletion.** Editing appends a new version and keeps every
+  earlier one; a changed "Why now?" reason is added to a question's context
+  history. Deletion is permanent after explicit confirmation, removes the
+  record with all its versions, and has no undo.
+- **Layout preference.** The saved-record tab layout is remembered under
+  `fredl.my-questions.saved-records-layout` (value `tabs`). This is a
+  presentation preference, not a learning record: it is stored apart from the
+  records, has no schema version, and is never part of them. Deleting records
+  does not reset it.
+- **Synthetic content.** The separate "Synthetic examples" section has been
+  removed. The only synthetic content on the page is the Thought of the Day
+  example, labelled "Example", which is never stored.
+- **Browser-local limitations.** All records and the preference stay in the
+  `localStorage` of the current browser profile. They are not sent to a
+  server, and there is no export, synchronisation, backup or undo. Clearing the
+  browser's site data deletes them. Saves in several open tabs at almost the
+  same moment can overwrite each other, and other tabs do not refresh until
+  they are reloaded.
+- **Public demo.** The requirements in "Personal questions in the playground"
+  apply unchanged to thoughts and to the layout preference: a public demo must
+  not include private library data or anyone's personal questions or thoughts
+  in the repository or the build, and a visitor's records must stay in that
+  visitor's own browser. Deployment remains a separate step and has not been
+  made.
 
 ### Revisit when
 

@@ -1,27 +1,184 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import mascotUrl from '../../assets/brand/mascot/FREDL_mascot_v1.png'
-import { DesignPanel } from './DesignPanel.tsx'
+import { QuestionEditorDialog, ThoughtEditorDialog } from './editors.tsx'
 import {
-  DEFAULT_SETTINGS,
-  settingsToCssVariables,
-  type DesignSettings,
-} from './designSettings.ts'
+  browserCaptureEnvironment,
+  loadCollection,
+  type CollectionState,
+  type QuestionDraft,
+} from './learningMemory/questionCapture.ts'
+import { editQuestion, questionToDraft } from './learningMemory/questionEditing.ts'
 import {
-  ACTIVE_SECTION,
-  NAVIGATION,
-  SAVED_QUESTIONS,
-  THOUGHT_OF_THE_DAY,
-} from './syntheticData.ts'
+  cancelDeletion,
+  confirmDeletion,
+  IDLE_DELETION,
+  requestDeletion,
+  type DeletionState,
+  type RecordKind,
+} from './learningMemory/recordDeletion.ts'
+import {
+  loadRememberedLayout,
+  rememberTabsLayout,
+  resolveLayout,
+  type SavedRecordsLayout,
+  type SavedRecordsTab,
+} from './learningMemory/savedRecordsView.ts'
+import {
+  editThought,
+  loadThoughtCollection,
+  thoughtToDraft,
+  type ThoughtCollectionState,
+  type ThoughtDraft,
+} from './learningMemory/thoughtCapture.ts'
+import { ACTIVE_SECTION, NAVIGATION } from './navigation.ts'
+import type { KeyValueStorage, QuestionStore } from './persistence/localQuestionStore.ts'
+import type { ThoughtStore } from './persistence/localThoughtStore.ts'
+import { QuickCapture } from './QuickCapture.tsx'
+import { DeleteRecordDialog, recordListStartId, recordMenuButtonId, SavedRecords } from './SavedRecords.tsx'
+import { THOUGHT_OF_THE_DAY } from './syntheticData.ts'
 
-export function App() {
-  const [settings, setSettings] = useState<DesignSettings>(DEFAULT_SETTINGS)
+interface AppProps {
+  questionStore: QuestionStore
+  thoughtStore: ThoughtStore
+  /** Storage for display preferences (the saved-records layout). */
+  preferenceStorage: () => KeyValueStorage
+}
 
-  const updateSetting = (key: keyof DesignSettings, value: number) => {
-    setSettings((current) => ({ ...current, [key]: value }))
+/** An edit in progress in the expanded editor. Its draft is separate from Quick capture drafts. */
+type EditState =
+  | { readonly kind: 'question'; readonly recordId: string; readonly draft: QuestionDraft; readonly error: string | null }
+  | { readonly kind: 'thought'; readonly recordId: string; readonly draft: ThoughtDraft; readonly error: string | null }
+
+export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps) {
+  // Loaded once at start-up. Loading never writes to storage.
+  const [questions, setQuestions] = useState<CollectionState>(() => loadCollection(questionStore))
+  const [thoughts, setThoughts] = useState<ThoughtCollectionState>(() => loadThoughtCollection(thoughtStore))
+  const [deletion, setDeletion] = useState<DeletionState>(IDLE_DELETION)
+  const [editing, setEditing] = useState<EditState | null>(null)
+
+  // Saved-records layout: tab mode is entered at the first category with more
+  // than five records and then remembered, also after deletions and reloads.
+  const [rememberedLayout, setRememberedLayout] = useState<SavedRecordsLayout>(() =>
+    loadRememberedLayout(preferenceStorage),
+  )
+  const [selectedTab, setSelectedTab] = useState<SavedRecordsTab>('questions')
+  const layout = resolveLayout(
+    rememberedLayout,
+    questions.status === 'ready' ? questions.questions.length : 0,
+    thoughts.status === 'ready' ? thoughts.thoughts.length : 0,
+  )
+  useEffect(() => {
+    if (layout === 'tabs' && rememberedLayout !== 'tabs') {
+      // If storage is unavailable, tab mode still applies for this page.
+      rememberTabsLayout(preferenceStorage)
+      setRememberedLayout('tabs')
+    }
+  }, [layout, rememberedLayout, preferenceStorage])
+
+  // Where focus goes once a modal dialog has closed. While a modal dialog is
+  // open the rest of the page is inert and cannot take focus.
+  const focusAfterDialogRef = useRef<(() => void) | null>(null)
+  const dialogOpen = deletion.status === 'confirming' || editing !== null
+  useEffect(() => {
+    if (!dialogOpen && focusAfterDialogRef.current !== null) {
+      focusAfterDialogRef.current()
+      focusAfterDialogRef.current = null
+    }
+  }, [dialogOpen])
+
+  const focusAfterDialog = (elementId: string) => {
+    focusAfterDialogRef.current = () => document.getElementById(elementId)?.focus()
+  }
+
+  // Deletion
+
+  const cancelRecordDeletion = () => {
+    if (deletion.status === 'confirming') {
+      focusAfterDialog(recordMenuButtonId(deletion.kind, deletion.recordId))
+    }
+    setDeletion(cancelDeletion())
+  }
+
+  /** The list changes only after the deletion has been persisted. */
+  const confirmRecordDeletion = () => {
+    if (deletion.status !== 'confirming') {
+      return
+    }
+    const outcome = confirmDeletion(deletion, { questions: questionStore, thoughts: thoughtStore })
+    setDeletion(outcome.state)
+    if (outcome.questions !== undefined) {
+      setQuestions({ status: 'ready', questions: outcome.questions })
+    }
+    if (outcome.thoughts !== undefined) {
+      setThoughts({ status: 'ready', thoughts: outcome.thoughts })
+    }
+    if (outcome.state.status === 'idle') {
+      // The card and its menu button are gone; continue from the list start.
+      focusAfterDialog(recordListStartId(deletion.kind, layout))
+    }
+  }
+
+  // Editing
+
+  const startEditing = (kind: RecordKind, recordId: string) => {
+    if (kind === 'question' && questions.status === 'ready') {
+      const question = questions.questions.find((record) => record.id === recordId)
+      if (question !== undefined) {
+        setEditing({ kind, recordId, draft: questionToDraft(question), error: null })
+      }
+    }
+    if (kind === 'thought' && thoughts.status === 'ready') {
+      const thought = thoughts.thoughts.find((record) => record.id === recordId)
+      if (thought !== undefined) {
+        setEditing({ kind, recordId, draft: thoughtToDraft(thought), error: null })
+      }
+    }
+  }
+
+  /** Cancelling never reads or writes storage. */
+  const closeEditor = () => {
+    if (editing !== null) {
+      focusAfterDialog(recordMenuButtonId(editing.kind, editing.recordId))
+    }
+    setEditing(null)
+  }
+
+  /** Saves through the validated editing workflow; on failure the draft is kept. */
+  const saveEdit = () => {
+    if (editing === null) {
+      return
+    }
+    if (editing.kind === 'question') {
+      const result = editQuestion(questionStore, editing.recordId, editing.draft, browserCaptureEnvironment)
+      if (result.status === 'saved') {
+        setQuestions({ status: 'ready', questions: result.questions })
+      }
+      if (result.status === 'saved' || result.status === 'unchanged') {
+        closeEditor()
+        return
+      }
+      if (result.status === 'not-found') {
+        setQuestions({ status: 'ready', questions: result.questions })
+      }
+      setEditing({ ...editing, error: result.message })
+      return
+    }
+    const result = editThought(thoughtStore, editing.recordId, editing.draft, browserCaptureEnvironment)
+    if (result.status === 'saved') {
+      setThoughts({ status: 'ready', thoughts: result.thoughts })
+    }
+    if (result.status === 'saved' || result.status === 'unchanged') {
+      closeEditor()
+      return
+    }
+    if (result.status === 'not-found') {
+      setThoughts({ status: 'ready', thoughts: result.thoughts })
+    }
+    setEditing({ ...editing, error: result.message })
   }
 
   return (
-    <div className="app" style={settingsToCssVariables(settings) as CSSProperties}>
+    <div className="app">
       <nav className="sidebar" aria-label="Main navigation">
         <div className="lockup">
           <img
@@ -45,7 +202,17 @@ export function App() {
                   aria-current={active ? 'page' : undefined}
                   onClick={(event) => event.preventDefault()}
                 >
-                  {item}
+                  <span className="nav__indicator" aria-hidden="true">
+                    {active ? (
+                      <PawPrint className="nav__paw nav__paw--active" />
+                    ) : (
+                      <>
+                        <PawPrint className="nav__paw nav__paw--step nav__paw--step-1" />
+                        <PawPrint className="nav__paw nav__paw--step nav__paw--step-2" />
+                      </>
+                    )}
+                  </span>
+                  <span className="nav__label">{item}</span>
                 </a>
               </li>
             )
@@ -55,58 +222,113 @@ export function App() {
 
       <main className="main">
         <header className="page-header">
-          <p className="eyebrow">Your learning space</p>
           <h1 className="page-heading">My questions</h1>
-          <p className="page-intro">A place for thoughts worth returning to.</p>
         </header>
 
-        <section className="totd" aria-labelledby="totd-heading">
-          <h2 id="totd-heading" className="totd__heading">
-            Thought of the Day
-          </h2>
-          <div className="totd__body">
-            <span className="totd__quote" aria-hidden="true">
-              “
-            </span>
-            <blockquote className="totd__text">{THOUGHT_OF_THE_DAY.text}</blockquote>
-          </div>
-          <p className="totd__meta">
-            {THOUGHT_OF_THE_DAY.source} · {THOUGHT_OF_THE_DAY.savedOn}
-          </p>
-          <a href="#" className="totd__link" onClick={(event) => event.preventDefault()}>
-            Return to this thought
-          </a>
-        </section>
+        <div className="main__content">
+          <section className="totd" aria-labelledby="totd-heading">
+            <div className="totd__header">
+              <h2 id="totd-heading" className="totd__heading">
+                Thought of the Day
+              </h2>
+              {/* Thought of the Day is not implemented: the card shows a labelled example. */}
+              <span className="totd__badge">Example</span>
+            </div>
+            <div className="totd__body">
+              <span className="totd__quote" aria-hidden="true">
+                “
+              </span>
+              <blockquote className="totd__text">{THOUGHT_OF_THE_DAY.text}</blockquote>
+            </div>
+            <p className="totd__meta">
+              {THOUGHT_OF_THE_DAY.source} · {THOUGHT_OF_THE_DAY.savedOn}
+            </p>
+            <a href="#" className="totd__link" onClick={(event) => event.preventDefault()}>
+              Return to this thought
+            </a>
+          </section>
 
-        <section className="saved" aria-labelledby="saved-heading">
-          <div className="saved__header">
-            <h2 id="saved-heading" className="section-heading">
-              Saved questions
-            </h2>
-            <button type="button" className="button-primary">
-              New question
-            </button>
-          </div>
+          <SavedRecords
+            layout={layout}
+            selectedTab={selectedTab}
+            onSelectTab={setSelectedTab}
+            questions={questions}
+            thoughts={thoughts}
+            onEdit={startEditing}
+            onDelete={(kind, recordId) => setDeletion(requestDeletion(kind, recordId))}
+          />
+        </div>
 
-          <ul className="question-list">
-            {SAVED_QUESTIONS.map((question) => (
-              <li key={question.id} className="question-card">
-                <p className="question-card__text">{question.text}</p>
-                <div className="question-card__meta">
-                  <span className="question-card__source">{question.source}</span>
-                  <span className="question-card__date">{question.returnDate}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {deletion.status === 'confirming' && (
+          <DeleteRecordDialog
+            kind={deletion.kind}
+            error={deletion.error}
+            onConfirm={confirmRecordDeletion}
+            onCancel={cancelRecordDeletion}
+          />
+        )}
+
+        {editing?.kind === 'question' && (
+          <QuestionEditorDialog
+            title="Edit question"
+            saveLabel="Save changes"
+            draft={editing.draft}
+            error={editing.error}
+            onChange={(field, value) =>
+              setEditing((current) =>
+                current?.kind === 'question' ? { ...current, draft: { ...current.draft, [field]: value } } : current,
+              )
+            }
+            onSave={saveEdit}
+            onClose={closeEditor}
+          />
+        )}
+
+        {editing?.kind === 'thought' && (
+          <ThoughtEditorDialog
+            title="Edit thought"
+            saveLabel="Save changes"
+            draft={editing.draft}
+            error={editing.error}
+            onChange={(field, value) =>
+              setEditing((current) =>
+                current?.kind === 'thought' ? { ...current, draft: { ...current.draft, [field]: value } } : current,
+              )
+            }
+            onSave={saveEdit}
+            onClose={closeEditor}
+          />
+        )}
+
+        <QuickCapture
+          questionStore={questionStore}
+          thoughtStore={thoughtStore}
+          questionCaptureAvailable={questions.status === 'ready'}
+          thoughtCaptureAvailable={thoughts.status === 'ready'}
+          onQuestionSaved={(saved) => {
+            setQuestions({ status: 'ready', questions: saved })
+            // Show the category that now holds the new record.
+            setSelectedTab('questions')
+          }}
+          onThoughtSaved={(saved) => {
+            setThoughts({ status: 'ready', thoughts: saved })
+            setSelectedTab('thoughts')
+          }}
+        />
       </main>
-
-      <DesignPanel
-        settings={settings}
-        onChange={updateSetting}
-        onReset={() => setSettings(DEFAULT_SETTINGS)}
-      />
     </div>
+  )
+}
+
+/** Owner-supplied paw-print geometry (FE-CORE.5); decorative only. */
+function PawPrint({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 40 40" fill="#215F55" aria-hidden="true" focusable="false">
+      <ellipse cx="7.5" cy="15" rx="4" ry="5.6" transform="rotate(-24 7.5 15)" />
+      <ellipse cx="15.3" cy="8.5" rx="4.3" ry="6" />
+      <ellipse cx="25" cy="8.5" rx="4.3" ry="6" />
+      <ellipse cx="33" cy="15" rx="4" ry="5.6" transform="rotate(24 33 15)" />
+      <path d="M20 17 C14 17 13 23 8 27 C1 36 13 39 20 34 C27 39 39 36 32 27 C27 23 26 17 20 17Z" />
+    </svg>
   )
 }

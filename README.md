@@ -21,9 +21,11 @@ application.
 > foundation exists and has been checked on four technical books, but it is not
 > yet connected to a complete reading and learning workflow. Retrieval and
 > local-model experiments have been run; they record system behavior and do not
-> establish retrieval or answer quality. A manual prototype is in founder-led
-> testing. The production frontend and personal learning memory are not
-> implemented. See [Current Project State](#current-project-state).
+> establish retrieval or answer quality. The visual playground has a working
+> "My questions" page that stores questions and thoughts in the browser; it is
+> not connected to the PDF library or retrieval. The production frontend and
+> an adaptive learning memory are not implemented. See
+> [Current Project State](#current-project-state).
 
 ## Research record
 
@@ -143,33 +145,89 @@ searchable without coming back on its own, with an optional reason in the
 user's own words
 ([PD-010](docs/product-decisions.md#pd-010-preserve-questions-and-let-them-rest-without-inferring-lost-interest)).
 
-## Manual Prototype
+## Current Interface
 
-The current manual prototype is version 0.8. It explores the product behavior
-before a production frontend is built. It includes a small personal library,
-saved thought cards, `Why`, `Born from`, branching questions, return history,
-statistics, and export.
+The current interface is the "My questions" page of the visual playground
+(`playground/`), a React, TypeScript and Vite application that runs in the
+browser without the Python backend
+([PD-011](docs/product-decisions.md#pd-011-build-the-visual-playground-as-an-independent-react-typescript-and-vite-application)).
+It is where the frontend is being designed and evaluated. It is not the
+production frontend, and it is not yet connected to the PDF library or to
+retrieval. The screenshots use synthetic records.
 
-![Manual prototype library with books and questions to return to](docs/assets/readme/manual-prototype-library.png)
+![The My questions workspace with Thought of the Day, saved questions and the Quick capture column](docs/assets/readme/my-questions-workspace.png)
 
-*The library view keeps books and open questions together without treating
-completion as the goal.*
+*The workspace: a labelled Thought of the Day example, the user's saved
+questions and thoughts, and Quick capture with the thinking-retriever
+illustration.*
 
-![Manual prototype return queue](docs/assets/readme/manual-prototype-return-later.png)
+![The expanded editor for a new question, with Question, Original language and Why now? fields](docs/assets/readme/expanded-question-editor.png)
 
-*The return queue shows the original question and why it mattered.*
+*The expanded editor keeps the question in the user's own words, its original
+language and an optional reason for asking it now.*
 
-![Manual prototype thought history](docs/assets/readme/manual-prototype-thought-history.png)
+![Saved questions and saved thoughts shown as two tabs with their record counts](docs/assets/readme/saved-record-tabs.png)
 
-*A thought keeps its history and can branch into a new question.*
+*When either category holds more than five records, saved questions and
+thoughts move into tabs.*
 
-The prototype does not yet include topic directions, side-by-side passages from
-different books, source preference feedback, the complete “then and now” view,
-or Thought of the Day. Editing a saved question overwrites its earlier wording.
-The `Saved passages` view filters questions by `Open`, `Closed` or `All`, and
-there is no search
-([prototype v0.8 notes](prototype/v0.8/README.md#saved-passages-and-questions)).
-It must not be confused with the future production application.
+### Implemented
+
+- **Question and thought capture.** Questions and thoughts are captured
+  independently, each in a compact editor and an expanded dialog that share
+  one draft. A draft is kept when a dialog is closed or a save fails.
+- **Original wording and language.** Text is stored exactly as typed, with an
+  original language the user chooses. A question can carry an optional
+  "Why now?" reason in the user's own words.
+- **Versioned editing.** Changing the wording or language of a saved question
+  or thought appends a new version and keeps every earlier one. A changed
+  "Why now?" reason is added to the question's context history. An unchanged
+  edit writes nothing.
+- **Confirmed permanent deletion.** Deleting a record requires explicit
+  confirmation and removes it with all its versions. There is no undo.
+- **Browser-local storage.** Questions and thoughts are kept under separate
+  `localStorage` keys, each with its own validated, versioned format. Damaged
+  or newer data is reported and never overwritten, and a problem with one
+  category does not block the other.
+- **Adaptive saved-record layout.** The two categories are stacked while each
+  holds at most five records and switch to tabs as soon as either holds more.
+  The tab layout is remembered as a separate presentation preference.
+- **Keyboard access.** The tabs and the card actions menu follow the standard
+  keyboard patterns. A closed dialog returns focus to the control that opened
+  it; after a deletion, focus moves to the start of that category.
+
+### Not implemented
+
+- No backend, account or cross-device synchronisation; records stay in the
+  current browser profile, with no export or backup.
+- No voice capture: the microphone controls are shown as unavailable.
+- No automatic translation or text correction.
+- The Search navigation entry and the other sections apart from "My questions"
+  do nothing; there is no retrieval in this interface.
+- No PDF reader in the new interface.
+- Thought of the Day is a labelled synthetic example, not one of the user's
+  thoughts.
+- No resurfacing, topics or sources: these records are not yet an adaptive
+  learning memory.
+- The interactive public demo on GitHub Pages is planned and not deployed.
+
+A future mobile interface is intended as a separate, capture-oriented
+companion for questions, thoughts and, later, voice input, while the desktop
+remains the place for reading and research
+([product direction](docs/product-direction.md#desktop-and-mobile)). It is not
+implemented.
+
+The page layout, colours and typography are recorded in
+[`docs/design/`](docs/design/).
+
+## Historical Manual Prototype
+
+The earlier manual prototype, version 0.8, is preserved unchanged in
+[`prototype/v0.8/`](prototype/v0.8/README.md). It was a single HTML file built
+to test product behaviour before any frontend code existed: a small library,
+saved thought cards, `Why` and `Born from`, branching questions, return history,
+statistics and export. It is a historical baseline, not the current
+interface and not evidence that a feature exists in FREDL.
 
 ### Founder-led validation
 
@@ -189,7 +247,7 @@ carrying forward.
 | Area | Current state |
 | --- | --- |
 | Product concept | Defined and being refined through use |
-| Manual prototype | Version 0.8 in founder-led self-testing |
+| Manual prototype | Version 0.8 in founder-led self-testing; preserved unchanged as a historical baseline in [`prototype/v0.8/`](prototype/v0.8/README.md) |
 | Retrieval foundation | Implemented for code, text, and local PDF index records |
 | Code and Markdown ingestion | Implemented |
 | PDF ingestion and page provenance | Local utilities checked on four text-based technical books; complex layouts have explicit limitations |
@@ -201,9 +259,14 @@ carrying forward.
 | Embedding model comparison | Planned next technical work: MiniLM versus BGE small and base ([roadmap](docs/retrieval-inference-roadmap.md#3-embedding-model-alternatives)); not implemented |
 | Clarification of ambiguous questions | Evaluation reference only ([PD-005](docs/product-decisions.md#pd-005-ask-for-clarification-instead-of-guessing-the-users-meaning)); not implemented |
 | Production frontend | Not implemented |
-| Learning-memory storage | Designed conceptually; not implemented |
+| Visual playground (`playground/`) | Design evaluation application, not the production frontend; the "My questions" page with Quick capture, saved records and paw-print navigation ([Current Interface](#current-interface), [page design](docs/design/my-questions-page.md)); the other navigation sections and Search do nothing |
+| Question and thought capture | Implemented in the visual playground: questions and thoughts in their original wording and language, with an optional user-written "Why now?" for questions; versioned editing and confirmed permanent deletion; restored after a reload |
+| Learning-memory storage | Immutable question and thought domain models with independent, versioned and validated browser `localStorage` formats; no export, backup or synchronisation; concurrent saves in several tabs can overwrite each other; topics, sources, events and server-side storage not implemented |
+| Voice capture, automatic correction and translation | Not implemented |
+| Interactive public demo | Planned on GitHub Pages; not deployed |
+| Mobile interface | Future direction: a separate capture-oriented interface ([product direction](docs/product-direction.md#desktop-and-mobile)); not implemented |
 | Adaptive resurfacing | Intended product direction ([PD-010](docs/product-decisions.md#pd-010-preserve-questions-and-let-them-rest-without-inferring-lost-interest)); not implemented; the prototype uses manually chosen return times |
-| Earlier-question history and Thought of the Day | Product concepts ([product direction](docs/product-direction.md#earlier-questions)); not implemented in the application; Thought of the Day is not in the prototype; the prototype's `Saved passages` view filters by `Open`, `Closed` or `All`, without search, and editing overwrites earlier wording |
+| Earlier-question history and Thought of the Day | Product concepts ([product direction](docs/product-direction.md#earlier-questions)); not implemented; the playground shows one labelled synthetic Thought of the Day example |
 | External model integrations | Future direction; not implemented |
 
 FREDL is also part of its founder's own engineering development. She is using
@@ -376,6 +439,20 @@ make lint-strict  # run flake8 and strict mypy
 make clean        # remove local Python check caches
 ```
 
+The visual playground is a separate npm project and needs Node.js 22:
+
+```bash
+cd playground
+npm ci
+npm run dev        # http://127.0.0.1:5173/
+npm test           # run the Vitest unit tests
+npm run build      # type-check and build into playground/dist/
+```
+
+A build for a GitHub Pages project site sets the base path, for example
+`PLAYGROUND_BASE=/FREDL/ npm run build`. Questions and thoughts written in
+the playground stay in that browser profile's `localStorage`.
+
 Optional local Git hooks are defined in `.pre-commit-config.yaml`. They are
 not part of the locked environment; install the `pre-commit` tool separately,
 then run `pre-commit install --hook-type pre-commit --hook-type pre-push`.
@@ -392,6 +469,9 @@ only. It does not detect book text copied into an allowed file.
   problem, the product loop, and the signals FREDL intends to test.
 - [`docs/product-decisions.md`](docs/product-decisions.md) records accepted
   product decisions, their evidence, and the conditions for revisiting them.
+- [`docs/design/`](docs/design/) records the brand lockup, colour palette,
+  typography and the approved "My questions" page layout of the visual
+  playground.
 - [`docs/technical-foundation.md`](docs/technical-foundation.md) records which
   parts of the current retrieval code are reusable and what PDF support must
   prove next.

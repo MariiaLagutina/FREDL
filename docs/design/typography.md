@@ -111,13 +111,29 @@ licence notices" in PD-011.
 ## Initial typography settings
 
 These values are starting points for evaluation in the browser. They may change
-after that evaluation.
+after that evaluation. The heading sizes of FE-CORE.5 (page 28px, sections
+24px, card titles 20px) are approved; see `docs/design/my-questions-page.md`.
+Section headings were 22px before FE-CORE.5; they now use the fixed
+`--type-section` size. The "Your learning space" label (Inter 12px, 800,
+uppercase, letter spacing 1.4px) was removed from the page on 6 December
+2026.
+
+The approved values are fixed CSS custom properties in
+`playground/src/styles.css`. The temporary Design controls panel that could
+adjust them was removed on 6 December 2026. `playground/design-baseline-v1.json`
+remains as the record of the FE-VISUAL.3 baseline; nothing reads it, and its
+"Section heading size" and "Your learning space" values no longer apply.
 
 | Element | Font | Size | Weight | Colour | Other settings |
 | --- | --- | --- | --- | --- | --- |
-| "Your learning space" label | Inter | 12px | 800 | Deep Mineral Green `#215F55` | Uppercase; letter spacing 1.4px |
 | "My questions" page heading | Libre Baskerville | 28px | 700 | Oxford Blue `#163B60` | — |
-| "Saved questions" section heading | Libre Baskerville | 22px | 700 | Oxford Blue `#163B60` | — |
+| "Saved questions", "Saved thoughts" and "Quick capture" section headings | Libre Baskerville | 24px | 700 | Oxford Blue `#163B60` | Line height 1.25 for "Quick capture" |
+| "New question" and "Quick thought" card titles | Libre Baskerville | 20px | 700 | Oxford Blue `#163B60` | Line height 1.2; one line |
+| Saved-record tabs | Inter | 18px | 600 | `#44607C` unselected; Oxford Blue `#163B60` selected and on hover | Line height 1.3; same size and weight in every state |
+| Saved-record tab count | Inter | 15px | 600 | Muted Grey `#666865` | Tabular figures |
+| Thought of the Day "Example" label | Inter | 11px | 600 | Blue Violet `#62528F` | Uppercase; letter spacing 0.04em |
+| Navigation labels | Inter | 22px | 600 | `#3F5E7A` inactive; Oxford Blue `#163B60` on hover and when active | Same size and weight in every state |
+| Compact Quick capture editors | Lora | 16px | 400 | Oxford Blue `#163B60` | Line height 1.5 |
 | Thought and question text | Lora | 17px | 400 | Oxford Blue `#163B60` | Normal (non-italic) style; line height 1.55 |
 
 ## Contrast check for the initial settings
@@ -130,15 +146,19 @@ Each element is checked against the background it appears on.
 
 | Element | WCAG category | Background | Ratio | Result |
 | --- | --- | --- | --- | --- |
-| "Your learning space" (12px, 800) | Normal text | Warm Ivory `#FAF6EC` | 6.87 | Pass |
 | "My questions" (28px, 700) | Large text | Warm Ivory `#FAF6EC` | 10.64 | Pass |
-| "Saved questions" (22px, 700) | Large text | Warm Ivory `#FAF6EC` | 10.64 | Pass |
+| "Saved questions" and "Quick capture" (24px, 700) | Large text | Warm Ivory `#FAF6EC` | 10.64 | Pass |
+| Card titles (20px, 700) | Large text | Pale Sage `#E5EBE2` | 9.47 | Pass |
+| Unselected saved-record tab (18px, 600) | Normal text | Warm Ivory `#FAF6EC` | 6.06 | Pass |
+| Saved-record tab count (15px, 600) | Normal text | Warm Ivory `#FAF6EC` | 5.21 | Pass |
+| "Example" label (11px, 600) | Normal text | Blue Violet Thought of the Day card `#E9E7F5` | 5.51 | Pass |
+| Inactive navigation (22px, 600) | Normal text | Pale Sage `#E5EBE2` | 5.60 | Pass |
 | Thought text (17px, 400) | Normal text | Blue Violet Thought of the Day card `#E9E7F5` | 9.41 | Pass |
 | Question text (17px, 400) | Normal text | Eucalyptus card `#D3E3DE` | 8.65 | Pass |
 | Question text (17px, 400) | Normal text | Ocean card `#D4E1E8` | 8.60 | Pass |
 
-The 12px uppercase label is the smallest text in the set. Its legibility should
-be checked in the browser, in addition to its contrast.
+The 11px uppercase "Example" label is the smallest text in the set. Its
+legibility should be checked in the browser, in addition to its contrast.
 
 ## Wordmark
 
@@ -213,6 +233,10 @@ playground layout overflows horizontally and the saved-question cards collapse.
 This behaviour is identical before and after the font change, so it is not a
 regression of the font migration. Narrow screens are out of scope, and mobile
 design is deliberately deferred. This limitation is not a deployment blocker.
+
+*6 December 2026 (FE-CORE.5):* the responsive layout was checked without
+horizontal overflow at widths of 640 pixels and wider. Widths below 640
+pixels were not checked and remain out of scope.
 
 ### Production frontend (not implemented)
 

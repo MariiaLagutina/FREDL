@@ -7,8 +7,11 @@ import { defineConfig, searchForWorkspaceRoot } from 'vite'
 // local development and preview use the root path.
 const base = process.env['PLAYGROUND_BASE'] ?? '/'
 
-// The approved mascot lives outside the playground. Allow the dev server to
-// read only that directory, in addition to the default workspace root.
+// Brand assets live outside the playground. The dev server may read files
+// directly only from the workspace root and the mascot directory listed below.
+// Assets the application imports, such as the thinking-retriever illustration
+// in assets/brand/illustrations, are served by Vite as modules without being
+// listed here; other files outside these paths are refused.
 const mascotDirectory = fileURLToPath(new URL('../assets/brand/mascot', import.meta.url))
 
 export default defineConfig({
