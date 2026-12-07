@@ -870,9 +870,31 @@ def test_serve_command_builds_app_and_runs_uvicorn() -> None:
         index_path=Path("data/processed/bm25-index.json"),
         pipeline_config=ANY,
         generation_config=ANY,
+        enable_library=False,
     )
     run_mock.assert_called_once_with(
         create_app_mock.return_value, host="0.0.0.0", port=9000
+    )
+
+
+def test_serve_command_enables_library_only_on_loopback_host() -> None:
+    """Loopback server bindings explicitly enable private library routes."""
+    with (
+        patch("src.cli.create_app") as create_app_mock,
+        patch("src.cli.uvicorn.run") as run_mock,
+    ):
+        main(["serve"])
+
+    create_app_mock.assert_called_once_with(
+        project_root=Path("."),
+        corpus_root=Path("data/raw"),
+        index_path=Path("data/processed/bm25-index.json"),
+        pipeline_config=ANY,
+        generation_config=ANY,
+        enable_library=True,
+    )
+    run_mock.assert_called_once_with(
+        create_app_mock.return_value, host="127.0.0.1", port=8000
     )
 
 

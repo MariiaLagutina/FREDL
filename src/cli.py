@@ -90,6 +90,7 @@ DEFAULT_ERROR_ANALYSIS_PATH = Path(
 DEFAULT_ERROR_ANNOTATIONS_PATH = Path(
     "data/output/evaluation/retrieval-error-annotations.json"
 )
+_LOOPBACK_BIND_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
 
 class CliError(Exception):
@@ -878,6 +879,7 @@ def serve(
                 max_new_tokens=max_new_tokens,
                 local_files_only=offline,
             ),
+            enable_library=host.strip().lower() in _LOOPBACK_BIND_HOSTS,
         )
     except (OSError, UnicodeError, ValueError) as error:
         raise CliError(_error_message(error)) from None
