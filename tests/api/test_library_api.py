@@ -23,6 +23,7 @@ def _client(tmp_path: Path) -> TestClient:
     app = create_app(
         library_dir=tmp_path / "isolated-library",
         enable_search=False,
+        enable_library=True,
     )
     return TestClient(app)
 
@@ -170,6 +171,29 @@ def test_library_api_enforces_local_only_boundaries(tmp_path: Path) -> None:
     )
 
 
+def test_default_app_disables_library_even_with_spoofed_loopback_host(
+    tmp_path: Path,
+) -> None:
+    app = create_app(
+        library_dir=tmp_path / "isolated-library",
+        enable_search=False,
+    )
+    client = TestClient(app)
+
+    get_resp = client.get(
+        "/library/documents",
+        headers={"Host": "127.0.0.1:8000"},
+    )
+    post_resp = client.post(
+        "/library/documents/import",
+        headers={"Host": "127.0.0.1:8000"},
+        files=[("files", ("x.pdf", _make_pdf_bytes(), "application/pdf"))],
+    )
+
+    assert get_resp.status_code == 404
+    assert post_resp.status_code == 404
+
+
 def test_library_routes_disabled_when_not_loopback_bound(
     tmp_path: Path,
 ) -> None:
@@ -180,6 +204,9 @@ def test_library_routes_disabled_when_not_loopback_bound(
     )
     client = TestClient(app)
 
-    response = client.get("/library/documents")
+    response = client.get(
+        "/library/documents",
+        headers={"Host": "127.0.0.1:8000"},
+    )
 
     assert response.status_code == 404

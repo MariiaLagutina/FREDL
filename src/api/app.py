@@ -45,7 +45,7 @@ def create_app(
     generation_config: GenerationConfig | None = None,
     library_dir: Path | None = None,
     enable_search: bool = True,
-    enable_library: bool = True,
+    enable_library: bool = False,
     allowed_origins: Sequence[str] | None = None,
 ) -> FastAPI:
     """Construct the app and load the BM25 index once for its lifetime.

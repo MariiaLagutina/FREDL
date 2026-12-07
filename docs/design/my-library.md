@@ -170,10 +170,13 @@ Document covers follow separate strategies depending on `document_kind`:
 
 ### Privacy & Security Boundaries
 
-- Restrict private library API access to the local application only. The local
-  FastAPI server binds to loopback (`127.0.0.1`), restricts origins to the
-  local FREDL frontend, and must never expose private library routes or data to
-  unintended network interfaces or the public FREDL deployment.
+- Restrict private library API access to the local application only.
+  Private `/library/*` routes are disabled by default in `create_app()` and
+  are registered only when `serve()` binds to an explicit loopback host
+  (`127.0.0.1`, `localhost`, or `::1`). As defence in depth, local requests
+  also enforce loopback `Host`, approved local FREDL frontend origins, and
+  rejection of proxy/cross-site headers so unintended network interfaces and the
+  public FREDL deployment never expose private library routes or data.
 - Imported filenames are stored as display names (`original_filename`) only;
   full source OS paths and browser/download URLs are never requested or stored.
 - Existing `data/raw` and `data/processed` paths and existing research,
