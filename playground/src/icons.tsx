@@ -69,3 +69,126 @@ export function EditIcon() {
     </LineIcon>
   )
 }
+
+export function ChevronLeftIcon() {
+  return (
+    <LineIcon size={18}>
+      <path d="M15 6l-6 6 6 6" />
+    </LineIcon>
+  )
+}
+
+export function ChevronRightIcon() {
+  return (
+    <LineIcon size={18}>
+      <path d="M9 6l6 6-6 6" />
+    </LineIcon>
+  )
+}
+
+export function ZoomOutIcon() {
+  return (
+    <LineIcon size={18}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L20.5 20.5M8 10.5h5" />
+    </LineIcon>
+  )
+}
+
+export function ZoomInIcon() {
+  return (
+    <LineIcon size={18}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L20.5 20.5M8 10.5h5M10.5 8v5" />
+    </LineIcon>
+  )
+}
+
+export function SidebarIcon() {
+  return (
+    <LineIcon size={18}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16" />
+    </LineIcon>
+  )
+}
+
+export function PanelRightIcon() {
+  return (
+    <LineIcon size={18}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M15 4v16" />
+    </LineIcon>
+  )
+}
+
+export function ChevronDownIcon() {
+  return (
+    <LineIcon size={16}>
+      <path d="M6 9l6 6 6-6" />
+    </LineIcon>
+  )
+}
+
+export function PositionIcon() {
+  return (
+    <LineIcon size={17}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l2.5 2.5" />
+    </LineIcon>
+  )
+}
+
+export function BookmarkIcon() {
+  return (
+    <LineIcon size={17}>
+      <path d="M7 4.5h10v15l-5-3.5-5 3.5z" />
+    </LineIcon>
+  )
+}
+
+export function HighlightIcon() {
+  return (
+    <LineIcon size={17}>
+      <path d="M14 4l6 6-9.5 9.5H4.5v-6z" />
+      <path d="M11.5 6.5l6 6" />
+    </LineIcon>
+  )
+}
+
+export function NoteIcon() {
+  return (
+    <LineIcon size={17}>
+      <rect x="5" y="4" width="14" height="16" rx="2" />
+      <path d="M8.5 9h7M8.5 13h7M8.5 17h4" />
+    </LineIcon>
+  )
+}
+
+export function QuestionMarkIcon() {
+  return (
+    <LineIcon size={17}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M9.75 9.5a2.25 2.25 0 0 1 4.25 1c0 1.5-2 1.75-2 3.25" />
+      <circle cx="12" cy="16.75" r="0.5" fill="currentColor" />
+    </LineIcon>
+  )
+}
+
+export function ThoughtIcon() {
+  return (
+    <LineIcon size={17}>
+      <path d="M9 17.5h6M10 20h4" />
+      <path d="M8.5 14.5c-1.5-1-2.5-2.7-2.5-4.7a6 6 0 1 1 12 0c0 2-1 3.7-2.5 4.7-.5.4-.8 1-.8 1.5H9.3c0-.5-.3-1.1-.8-1.5z" />
+    </LineIcon>
+  )
+}
+
+export function ReturnLaterIcon() {
+  return (
+    <LineIcon size={17}>
+      <path d="M9 10L4.5 14.5 9 19" />
+      <path d="M5 14.5h9a5 5 0 0 0 0-10H11" />
+    </LineIcon>
+  )
+}

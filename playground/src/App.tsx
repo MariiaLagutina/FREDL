@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import mascotUrl from '../../assets/brand/mascot/FREDL_mascot_v1.png'
 import { QuestionEditorDialog, ThoughtEditorDialog } from './editors.tsx'
 import {
@@ -30,12 +30,19 @@ import {
   type ThoughtCollectionState,
   type ThoughtDraft,
 } from './learningMemory/thoughtCapture.ts'
-import { ACTIVE_SECTION, NAVIGATION } from './navigation.ts'
+import {
+  DEFAULT_SECTION,
+  isImplementedSection,
+  NAVIGATION,
+  type NavigationItem,
+} from './navigation.ts'
 import type { KeyValueStorage, QuestionStore } from './persistence/localQuestionStore.ts'
 import type { ThoughtStore } from './persistence/localThoughtStore.ts'
 import { QuickCapture } from './QuickCapture.tsx'
 import { DeleteRecordDialog, recordListStartId, recordMenuButtonId, SavedRecords } from './SavedRecords.tsx'
 import { THOUGHT_OF_THE_DAY } from './syntheticData.ts'
+
+const ReadingWorkspace = lazy(() => import('./reading/ReadingWorkspace.tsx'))
 
 interface AppProps {
   questionStore: QuestionStore
@@ -50,6 +57,9 @@ type EditState =
   | { readonly kind: 'thought'; readonly recordId: string; readonly draft: ThoughtDraft; readonly error: string | null }
 
 export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps) {
+  const [activeSection, setActiveSection] = useState<NavigationItem>(DEFAULT_SECTION)
+  const [hasVisitedReading, setHasVisitedReading] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   // Loaded once at start-up. Loading never writes to storage.
   const [questions, setQuestions] = useState<CollectionState>(() => loadCollection(questionStore))
   const [thoughts, setThoughts] = useState<ThoughtCollectionState>(() => loadThoughtCollection(thoughtStore))
@@ -177,9 +187,13 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
     setEditing({ ...editing, error: result.message })
   }
 
+  const isReading = activeSection === 'Reading'
+  const hideSidebar = isReading && sidebarCollapsed
+
   return (
-    <div className="app">
-      <nav className="sidebar" aria-label="Main navigation">
+    <div className={`app${hideSidebar ? ' app--sidebar-collapsed' : ''}`}>
+      {!hideSidebar && (
+        <nav id="app-sidebar" className="sidebar" aria-label="Main navigation">
         <div className="lockup">
           <img
             className="lockup__mascot"
@@ -193,14 +207,22 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
 
         <ul className="nav">
           {NAVIGATION.map((item) => {
-            const active = item === ACTIVE_SECTION
+            const active = item === activeSection
             return (
               <li key={item}>
                 <a
                   href="#"
                   className={`nav__item${active ? ' nav__item--active' : ''}`}
                   aria-current={active ? 'page' : undefined}
-                  onClick={(event) => event.preventDefault()}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    if (isImplementedSection(item)) {
+                      if (item === 'Reading') {
+                        setHasVisitedReading(true)
+                      }
+                      setActiveSection(item)
+                    }
+                  }}
                 >
                   <span className="nav__indicator" aria-hidden="true">
                     {active ? (
@@ -218,103 +240,120 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
             )
           })}
         </ul>
-      </nav>
+        </nav>
+      )}
 
-      <main className="main">
-        <header className="page-header">
-          <h1 className="page-heading">My questions</h1>
-        </header>
+      <main className={isReading ? 'main main--reading' : 'main'}>
+        {hasVisitedReading && (
+          <div className="reading-host" hidden={!isReading}>
+            <Suspense fallback={<p className="reading-loading">Loading Reading workspace…</p>}>
+              <ReadingWorkspace
+                active={isReading}
+                sidebarCollapsed={sidebarCollapsed}
+                sidebarId="app-sidebar"
+                onToggleSidebar={() => setSidebarCollapsed((current) => !current)}
+              />
+            </Suspense>
+          </div>
+        )}
+        {!isReading && (
+          <>
+            <header className="page-header">
+              <h1 className="page-heading">My questions</h1>
+            </header>
 
-        <div className="main__content">
-          <section className="totd" aria-labelledby="totd-heading">
-            <div className="totd__header">
-              <h2 id="totd-heading" className="totd__heading">
-                Thought of the Day
-              </h2>
-              {/* Thought of the Day is not implemented: the card shows a labelled example. */}
-              <span className="totd__badge">Example</span>
+            <div className="main__content">
+              <section className="totd" aria-labelledby="totd-heading">
+                <div className="totd__header">
+                  <h2 id="totd-heading" className="totd__heading">
+                    Thought of the Day
+                  </h2>
+                  {/* Thought of the Day is not implemented: the card shows a labelled example. */}
+                  <span className="totd__badge">Example</span>
+                </div>
+                <div className="totd__body">
+                  <span className="totd__quote" aria-hidden="true">
+                    “
+                  </span>
+                  <blockquote className="totd__text">{THOUGHT_OF_THE_DAY.text}</blockquote>
+                </div>
+                <p className="totd__meta">
+                  {THOUGHT_OF_THE_DAY.source} · {THOUGHT_OF_THE_DAY.savedOn}
+                </p>
+                <a href="#" className="totd__link" onClick={(event) => event.preventDefault()}>
+                  Return to this thought
+                </a>
+              </section>
+
+              <SavedRecords
+                layout={layout}
+                selectedTab={selectedTab}
+                onSelectTab={setSelectedTab}
+                questions={questions}
+                thoughts={thoughts}
+                onEdit={startEditing}
+                onDelete={(kind, recordId) => setDeletion(requestDeletion(kind, recordId))}
+              />
             </div>
-            <div className="totd__body">
-              <span className="totd__quote" aria-hidden="true">
-                “
-              </span>
-              <blockquote className="totd__text">{THOUGHT_OF_THE_DAY.text}</blockquote>
-            </div>
-            <p className="totd__meta">
-              {THOUGHT_OF_THE_DAY.source} · {THOUGHT_OF_THE_DAY.savedOn}
-            </p>
-            <a href="#" className="totd__link" onClick={(event) => event.preventDefault()}>
-              Return to this thought
-            </a>
-          </section>
 
-          <SavedRecords
-            layout={layout}
-            selectedTab={selectedTab}
-            onSelectTab={setSelectedTab}
-            questions={questions}
-            thoughts={thoughts}
-            onEdit={startEditing}
-            onDelete={(kind, recordId) => setDeletion(requestDeletion(kind, recordId))}
-          />
-        </div>
+            {deletion.status === 'confirming' && (
+              <DeleteRecordDialog
+                kind={deletion.kind}
+                error={deletion.error}
+                onConfirm={confirmRecordDeletion}
+                onCancel={cancelRecordDeletion}
+              />
+            )}
 
-        {deletion.status === 'confirming' && (
-          <DeleteRecordDialog
-            kind={deletion.kind}
-            error={deletion.error}
-            onConfirm={confirmRecordDeletion}
-            onCancel={cancelRecordDeletion}
-          />
+            {editing?.kind === 'question' && (
+              <QuestionEditorDialog
+                title="Edit question"
+                saveLabel="Save changes"
+                draft={editing.draft}
+                error={editing.error}
+                onChange={(field, value) =>
+                  setEditing((current) =>
+                    current?.kind === 'question' ? { ...current, draft: { ...current.draft, [field]: value } } : current,
+                  )
+                }
+                onSave={saveEdit}
+                onClose={closeEditor}
+              />
+            )}
+
+            {editing?.kind === 'thought' && (
+              <ThoughtEditorDialog
+                title="Edit thought"
+                saveLabel="Save changes"
+                draft={editing.draft}
+                error={editing.error}
+                onChange={(field, value) =>
+                  setEditing((current) =>
+                    current?.kind === 'thought' ? { ...current, draft: { ...current.draft, [field]: value } } : current,
+                  )
+                }
+                onSave={saveEdit}
+                onClose={closeEditor}
+              />
+            )}
+
+            <QuickCapture
+              questionStore={questionStore}
+              thoughtStore={thoughtStore}
+              questionCaptureAvailable={questions.status === 'ready'}
+              thoughtCaptureAvailable={thoughts.status === 'ready'}
+              onQuestionSaved={(saved) => {
+                setQuestions({ status: 'ready', questions: saved })
+                // Show the category that now holds the new record.
+                setSelectedTab('questions')
+              }}
+              onThoughtSaved={(saved) => {
+                setThoughts({ status: 'ready', thoughts: saved })
+                setSelectedTab('thoughts')
+              }}
+            />
+          </>
         )}
-
-        {editing?.kind === 'question' && (
-          <QuestionEditorDialog
-            title="Edit question"
-            saveLabel="Save changes"
-            draft={editing.draft}
-            error={editing.error}
-            onChange={(field, value) =>
-              setEditing((current) =>
-                current?.kind === 'question' ? { ...current, draft: { ...current.draft, [field]: value } } : current,
-              )
-            }
-            onSave={saveEdit}
-            onClose={closeEditor}
-          />
-        )}
-
-        {editing?.kind === 'thought' && (
-          <ThoughtEditorDialog
-            title="Edit thought"
-            saveLabel="Save changes"
-            draft={editing.draft}
-            error={editing.error}
-            onChange={(field, value) =>
-              setEditing((current) =>
-                current?.kind === 'thought' ? { ...current, draft: { ...current.draft, [field]: value } } : current,
-              )
-            }
-            onSave={saveEdit}
-            onClose={closeEditor}
-          />
-        )}
-
-        <QuickCapture
-          questionStore={questionStore}
-          thoughtStore={thoughtStore}
-          questionCaptureAvailable={questions.status === 'ready'}
-          thoughtCaptureAvailable={thoughts.status === 'ready'}
-          onQuestionSaved={(saved) => {
-            setQuestions({ status: 'ready', questions: saved })
-            // Show the category that now holds the new record.
-            setSelectedTab('questions')
-          }}
-          onThoughtSaved={(saved) => {
-            setThoughts({ status: 'ready', thoughts: saved })
-            setSelectedTab('thoughts')
-          }}
-        />
       </main>
     </div>
   )
