@@ -195,6 +195,13 @@ thoughts move into tabs.*
 - **Keyboard access.** The tabs and the card actions menu follow the standard
   keyboard patterns. A closed dialog returns focus to the control that opened
   it; after a deletion, focus moves to the start of that category.
+- **Technical PDF viewer (temporary).** Opening the playground with
+  `?pdf-viewer` shows a technical page that opens a PDF chosen from the
+  computer and renders one original page at a time with React-PDF and PDF.js:
+  page navigation, zoom, a selectable text layer and document links. The file
+  stays in the browser tab; it is not uploaded or saved. The page is not
+  linked from the navigation and is not the Reading workspace
+  ([PDF viewer integration](docs/pdf-viewer-integration.md)).
 
 ### Not implemented
 
@@ -204,7 +211,9 @@ thoughts move into tabs.*
 - No automatic translation or text correction.
 - The Search navigation entry and the other sections apart from "My questions"
   do nothing; there is no retrieval in this interface.
-- No PDF reader in the new interface.
+- No Reading workspace or library: the "Reading" entry does nothing, and the
+  temporary PDF viewer does not connect a PDF to questions, thoughts or
+  retrieval.
 - Thought of the Day is a labelled synthetic example, not one of the user's
   thoughts.
 - No resurfacing, topics or sources: these records are not yet an adaptive
@@ -259,6 +268,7 @@ carrying forward.
 | Embedding model comparison | Planned next technical work: MiniLM versus BGE small and base ([roadmap](docs/retrieval-inference-roadmap.md#3-embedding-model-alternatives)); not implemented |
 | Clarification of ambiguous questions | Evaluation reference only ([PD-005](docs/product-decisions.md#pd-005-ask-for-clarification-instead-of-guessing-the-users-meaning)); not implemented |
 | Production frontend | Not implemented |
+| PDF viewing in the playground | Technical integration of React-PDF 11.1.0 and PDF.js 6.5.438 on a temporary page (`?pdf-viewer`), loaded on demand and checked with synthetic scientific PDFs ([PDF viewer integration](docs/pdf-viewer-integration.md)); no Reading workspace, library, annotations or source links |
 | Visual playground (`playground/`) | Design evaluation application, not the production frontend; the "My questions" page with Quick capture, saved records and paw-print navigation ([Current Interface](#current-interface), [page design](docs/design/my-questions-page.md)); the other navigation sections and Search do nothing |
 | Question and thought capture | Implemented in the visual playground: questions and thoughts in their original wording and language, with an optional user-written "Why now?" for questions; versioned editing and confirmed permanent deletion; restored after a reload |
 | Learning-memory storage | Immutable question and thought domain models with independent, versioned and validated browser `localStorage` formats; no export, backup or synchronisation; concurrent saves in several tabs can overwrite each other; topics, sources, events and server-side storage not implemented |
@@ -451,7 +461,10 @@ npm run build      # type-check and build into playground/dist/
 
 A build for a GitHub Pages project site sets the base path, for example
 `PLAYGROUND_BASE=/FREDL/ npm run build`. Questions and thoughts written in
-the playground stay in that browser profile's `localStorage`.
+the playground stay in that browser profile's `localStorage`. The temporary
+technical PDF viewer opens at `http://127.0.0.1:5173/?pdf-viewer`. Its
+synthetic test PDFs and browser checks are run by hand from
+[`playground/verification/pdf-viewer/`](playground/verification/pdf-viewer/README.md).
 
 Optional local Git hooks are defined in `.pre-commit-config.yaml`. They are
 not part of the locked environment; install the `pre-commit` tool separately,
@@ -472,6 +485,10 @@ only. It does not detect book text copied into an allowed file.
 - [`docs/design/`](docs/design/) records the brand lockup, colour palette,
   typography and the approved "My questions" page layout of the visual
   playground.
+- [`docs/pdf-viewer-integration.md`](docs/pdf-viewer-integration.md) records
+  the React-PDF integration: dependency choice, PDF.js worker and runtime
+  assets, licences, verification with synthetic scientific PDFs, measured
+  sizes, limitations and future integration questions.
 - [`docs/technical-foundation.md`](docs/technical-foundation.md) records which
   parts of the current retrieval code are reusable and what PDF support must
   prove next.
@@ -509,3 +526,10 @@ The fonts used by the visual playground are third-party software under the SIL
 Open Font License 1.1, not the MIT License: Libre Baskerville and Lora in
 `playground/public/fonts/`, and Inter through the `@fontsource-variable/inter`
 package. Their licence texts are in `playground/public/licenses/`.
+
+PDF viewing is powered by React-PDF by Wojciech Maj, built on Mozilla's PDF.js.
+React-PDF is available under the MIT License and PDF.js under the Apache
+License 2.0. A playground build lists the licences of all bundled npm code in
+`licenses/third-party-code.md` and ships the licences of the PDF.js worker,
+character maps, fonts, image decoders and colour profile in
+`licenses/pdfjs-dist/`.
