@@ -1,0 +1,157 @@
+/*
+ * Temporary technical PDF viewer (FE-READING.1). Deliberately plain: these
+ * styles exercise the viewer and are not a Reading workspace design. They are
+ * loaded only with the lazily loaded viewer chunk.
+ */
+
+.pdf-sandbox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100vh;
+  padding: var(--space-m);
+  background-color: var(--warm-ivory);
+  color: var(--oxford-blue);
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+
+.pdf-sandbox__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+.pdf-sandbox__title {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.pdf-sandbox__note {
+  max-width: var(--reading-measure);
+  margin: 0;
+  color: var(--muted-grey);
+}
+
+.pdf-sandbox__back {
+  color: var(--deep-mineral-green);
+  white-space: nowrap;
+}
+
+.pdf-sandbox__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--warm-stone);
+  border-radius: 8px;
+  background-color: var(--white);
+}
+
+.pdf-sandbox__group,
+.pdf-sandbox__page-form,
+.pdf-sandbox__file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pdf-sandbox button {
+  min-width: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--sage-accent);
+  border-radius: 6px;
+  background-color: var(--white);
+  color: var(--oxford-blue);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdf-sandbox button:disabled {
+  border-color: var(--warm-stone);
+  color: var(--muted-grey);
+  cursor: default;
+}
+
+.pdf-sandbox input:not([type='file']) {
+  width: 4.5em;
+  padding: 3px 6px;
+  border: 1px solid var(--warm-stone);
+  border-radius: 4px;
+  font: inherit;
+  text-align: right;
+}
+
+.pdf-sandbox input[aria-invalid='true'] {
+  border-color: #a33a2b;
+}
+
+.pdf-sandbox__zoom {
+  min-width: 3.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pdf-sandbox__status,
+.pdf-sandbox__input-error {
+  margin: 0;
+}
+
+.pdf-sandbox__size {
+  color: var(--muted-grey);
+}
+
+.pdf-sandbox__input-error,
+.pdf-sandbox__failure {
+  color: #8a2f22;
+}
+
+.pdf-sandbox__failure {
+  padding: 10px 12px;
+  border: 1px solid #d9a79c;
+  border-radius: 8px;
+  background-color: #fbefec;
+}
+
+.pdf-sandbox__failure p {
+  margin: 0;
+}
+
+.pdf-sandbox__failure-detail {
+  margin-top: 4px;
+  color: var(--muted-grey);
+  font-size: 13px;
+}
+
+/* The page area scrolls on its own when a zoomed page is larger than the window. */
+.pdf-sandbox__canvas {
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-s);
+  border-radius: 8px;
+  background-color: var(--pale-sage);
+}
+
+.pdf-viewer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.pdf-viewer .react-pdf__Page {
+  box-shadow: 0 1px 4px rgb(22 59 96 / 25%);
+  background-color: var(--white);
+}
+
+.pdf-viewer__status {
+  margin: 24px 0;
+  color: var(--muted-grey);
+}
+
+.pdf-viewer__page-error {
+  margin: 0;
+  color: #8a2f22;
+}

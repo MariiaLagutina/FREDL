@@ -765,6 +765,11 @@ and deletes saved records, and remembers a saved-record layout preference. The
 "Synthetic examples" section has been removed. The decision below is unchanged;
 see "Implementation clarification, 7 December 2026".*
 
+*Implementation status, 7 December 2026 (FE-READING.1 to FE-READING.3): the
+playground also renders local PDFs on a temporary technical page; see PD-013.
+Its licence notices are described in [PDF viewer notices](#pdf-viewer-notices).
+The decision below is unchanged.*
+
 ### Context
 
 The colour palette, brand lockup and typography in `docs/design/` need to be
@@ -904,6 +909,118 @@ playground. When the dependencies, the build tools or the fonts change:
 - keep the upstream font licences byte for byte and verify their checksums
   against [Typography](design/typography.md#upstream-file-provenance).
 
+### PDF viewer notices
+
+*Added 7 December 2026 (FE-READING.1 to FE-READING.3, PD-013).*
+
+**Bundled code.** A source-map build shows that the viewer chunk contains
+React-PDF 11.1.0, the PDF.js API from `pdfjs-dist` 6.5.438 (`build/pdf.mjs`
+and `web/pdf_viewer.mjs`), clsx 2.1.1, dequal 2.0.3, es-toolkit 1.53.2,
+make-cancellable-promise 2.0.0, make-event-props 2.0.0, merge-refs 2.0.1,
+tiny-invariant 1.3.3 and warning 4.0.3, and the playground's own code. The
+main chunk is unchanged in composition: React, React DOM, Scheduler and the
+playground's code. The generated `licenses/third-party-code.md` lists exactly
+these packages, together with Inter, in 14 sections. React-PDF (© 2017–2026
+Wojciech Maj) and the eight small packages are under the MIT License; the
+PDF.js API is under the Apache License 2.0 (© Mozilla Foundation).
+
+**Copied at build time.** The PDF.js worker
+(`build/pdf.worker.min.mjs`, emitted as `assets/pdf.worker.min-<hash>.mjs`)
+and the runtime data are separate files that do not pass through the bundler,
+so the generated notice does not cover them. The Vite plugin
+`playground/vite/pdfjsRuntimeAssets.ts` copies their licence files, byte for
+byte, from the installed `pdfjs-dist` into `licenses/pdfjs-dist/` on every
+build.
+
+Which files are shipped is fixed by a complete inventory of the pinned
+version, `playground/vite/pdfjsDistInventory.ts`. It lists every file of the
+package's `cmaps/`, `standard_fonts/`, `wasm/` and `iccs/` directories as a
+shipped asset, a shipped licence file, or a deliberately excluded file with
+its reason. The plugin refuses to build, and to start the development server,
+when the installed `pdfjs-dist` is not the exact version React-PDF requires,
+when two copies are installed, when the installed version is not the one the
+inventory describes, when the worker or the PDF.js licence is missing, when a
+directory lacks any file of the inventory or holds any file the inventory
+does not list, or when the inventory disagrees with the asset groups in
+`playground/src/reading/pdfRuntimeAssets.ts`. Every problem is named in one
+error. `pdfjs-dist` has no `NOTICE` file.
+
+The complete inventory of the copied licence files for `pdfjs-dist` 6.5.438
+(`registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz`, lockfile integrity
+`sha512-vg8Pw1x+…boddFxpA==`). Each file is copied from the package path
+that follows `licenses/pdfjs-dist/`; for example,
+`licenses/pdfjs-dist/wasm/LICENSE_QCMS` comes from `wasm/LICENSE_QCMS`:
+
+| File in the build | Covers | Licence | Size | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `licenses/pdfjs-dist/LICENSE` | PDF.js API and worker | Apache License 2.0, © Mozilla Foundation | 10174 bytes | `0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594` |
+| `licenses/pdfjs-dist/cmaps/LICENSE` | CMaps | BSD-3-Clause style, © Adobe Systems | 2080 bytes | `aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2` |
+| `licenses/pdfjs-dist/iccs/LICENSE` | CMYK ICC profile | CC0 1.0 | 6553 bytes | `286e4fd7b447330b2c88e23890e3cd0a9d38cb398d4a59cb247f578ccbda3213` |
+| `licenses/pdfjs-dist/standard_fonts/LICENSE_FOXIT` | Foxit Symbol and Dingbats fonts | BSD-3-Clause style, © PDFium Authors | 1553 bytes | `b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7` |
+| `licenses/pdfjs-dist/wasm/LICENSE_JBIG2` | JBIG2 decoder (PDFium code) | BSD-3-Clause style | 12862 bytes | `9e66b7f1b934a28b37f3bc4dac97915de1674271e79a0a88182a18ed9731b4d1` |
+| `licenses/pdfjs-dist/wasm/LICENSE_PDFJS_JBIG2` | JBIG2 decoder (Mozilla build) | Apache License 2.0 | 555 bytes | `aad3cce09842e00e9e11ad5e8fef8cc02fbc3a3768fe2f007443b9cee37aaee5` |
+| `licenses/pdfjs-dist/wasm/LICENSE_OPENJPEG` | OpenJPEG decoder (OpenJPEG code) | BSD-2-Clause | 2112 bytes | `a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6` |
+| `licenses/pdfjs-dist/wasm/LICENSE_PDFJS_OPENJPEG` | OpenJPEG decoder (Mozilla build) | BSD-2-Clause | 1285 bytes | `717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425` |
+| `licenses/pdfjs-dist/wasm/LICENSE_QCMS` | qcms colour management (qcms code) | MIT | 1121 bytes | `36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc` |
+| `licenses/pdfjs-dist/wasm/LICENSE_PDFJS_QCMS` | qcms colour management (Mozilla build) | MIT | 1036 bytes | `508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1` |
+
+The worker keeps its own `@licstart` header. The scripting engine (QuickJS),
+the decoders for browsers without WebAssembly, the Foxit serif and fixed fonts
+and Liberation Sans are not shipped, and neither are their licences.
+Liberation Sans stays excluded; the resulting system-font fallback is
+described in [PDF viewer integration](pdf-viewer-integration.md#standard-fonts-and-system-font-fallback).
+
+The `licenses/` directory of the build now contains 16 files: the six listed
+above under "Third-party licence notices" and the ten in this table.
+
+**Verified for the current build (7 December 2026).**
+
+- Builds with the base paths `/` and `/FREDL/` succeed. All ten copied files
+  are byte-identical to the installed package in both builds, and the six
+  existing files are unchanged.
+- All 175 shipped runtime files (174 data files and the worker) are
+  byte-identical to the package.
+- A rebuild from the same lockfile produced byte-identical output for both
+  base paths.
+- Regression tests in `playground/vite/pdfjsRuntimeAssets.test.ts` run the
+  plugin's checks against altered copies of the package and of the
+  inventory: each missing licence file, the missing worker, each missing named
+  asset, a missing or an extra CMap, a renamed CMap, a named asset or licence
+  replaced by another file with the file count unchanged, an unexpected file
+  in any group, a missing excluded file, a missing directory, a version other
+  than the inventory's or React-PDF's, a second `pdfjs-dist`, and an inventory
+  that disagrees with the asset groups stop the build. A production build with
+  a file removed from the installed package also stops, naming the file.
+
+**Known gaps.**
+
+- The plugin compares file names, not contents, and does not compare
+  checksums. A file whose content changes under the same name, including a
+  licence text, is copied as it is; the checksums in this table are checked
+  only by the update audit below.
+- A runtime file lost from a deployment after the build is not reported in
+  the viewer.
+
+**When React-PDF or PDF.js is updated.** In addition to the general rules
+above:
+
+- update React-PDF and let it bring its exact `pdfjs-dist`; never add
+  `pdfjs-dist` directly with a different version;
+- run `npm ls pdfjs-dist --all` and confirm a single copy;
+- the build stops until `playground/vite/pdfjsDistInventory.ts` describes
+  the new version; update it from the new package's `cmaps/`,
+  `standard_fonts/`, `wasm/` and `iccs/` directories, and decide for every
+  new, renamed or removed file, every new licence file and any changed
+  `useSystemFonts` behaviour whether it is shipped or excluded, adjusting the
+  asset groups in `src/reading/pdfRuntimeAssets.ts` to match;
+- read every licence file in the new package that the build copies, check for
+  a new `NOTICE` file, and record the new sizes and SHA-256 values in this
+  table;
+- review the bundle composition from a source map and confirm that the
+  generated notice lists every bundled package;
+- repeat the browser verification in `playground/verification/pdf-viewer/`
+  for the base paths `/` and `/FREDL/`.
+
 ### Personal questions in the playground
 
 *Added 6 December 2026 (FE-CORE.5).*
@@ -1026,3 +1143,98 @@ Baskerville capital sharp s.
 Revisit when the production frontend architecture is chosen, when a font
 version is updated, when another font is added, or if a copyright holder
 publishes a permission or an official subset that changes the trade-off.
+
+## PD-013: Render original PDF pages in the browser through an isolated viewer boundary
+
+**Recorded:** 7 December 2026
+**Status:** approved; implemented as a technical integration in the visual
+playground (FE-READING.1 to FE-READING.3). The Reading workspace is not
+implemented.
+
+### Context
+
+PD-001 makes the one-based physical PDF page the navigation and provenance
+coordinate of a passage. PD-004 requires showing the original page when
+extracted text cannot carry the evidence, for example formulas, tables and
+figures. The playground (PD-011) had no way to display a PDF. The Reading
+workspace, the library, indexing and retrieval are later work and must be able
+to build on a viewer without the viewer depending on them.
+
+### Decision
+
+- PDFs are rendered in the browser by React-PDF 11.1.0 on top of Mozilla's
+  PDF.js (`pdfjs-dist` 6.5.438). Both are pinned exactly; `pdfjs-dist` is
+  taken only through React-PDF, and the build refuses a second copy or a
+  different version.
+- A reusable `PdfViewer` component renders one page of a local file: the
+  original page on a canvas, a selectable text layer and the annotation layer
+  for links. It is controlled by its owner (file, physical page number, zoom)
+  and has no toolbar.
+- The viewer is independent of the domain. It does not know about questions,
+  thoughts, storage, the library, retrieval, indexing or a backend. Later work
+  connects to it through its props and callbacks.
+- A PDF chosen by the user stays in the browser tab. It is read locally and
+  handed to the PDF.js worker; it is not uploaded, stored or sent anywhere.
+- The PDF.js worker and runtime data (CMaps, Symbol and Dingbats fonts,
+  WebAssembly decoders, CMYK profile) are served by the application itself
+  under its base path. No CDN or other origin is contacted by the
+  application. The build stops unless the installed package's asset
+  directories hold exactly the files of a version-specific inventory, so a
+  missing, renamed or unexpected file or licence is noticed.
+- PDF scripting, XFA and form rendering stay disabled. Links inside a PDF are
+  limited to PDF.js's allowed protocols and open only when the user clicks
+  them; external links open in a new tab with
+  `rel="noopener noreferrer nofollow"`.
+- Liberation Sans is not shipped. Non-embedded standard fonts other than
+  Symbol and ZapfDingbats use fonts installed on the user's system.
+- PDF code is loaded only on demand. Until the Reading workspace exists, the
+  only entry is the temporary technical page `?pdf-viewer`, which is not part
+  of the navigation.
+- Synthetic fixtures and browser checks are kept in
+  `playground/verification/pdf-viewer/` with their own isolated
+  dependencies. They are run by hand; generated PDFs and screenshots are not
+  committed.
+
+### Evidence
+
+Verified on 7 December 2026 in Chrome 153 against production builds with base
+paths `/` and `/FREDL/` and against the development server, with synthetic
+fixtures only. The My questions page loads no PDF code and still saves a
+question. The application made no request outside its origin; the only
+off-origin request in the link check was the navigation caused by a user's
+click on an external link. Each runtime asset was fetched only by a document
+that needs it. Document replacement while loading, closing while loading,
+password and invalid files, and 20 rapid replacements ended in the state of
+the last file with at most one worker, and none after closing. A
+`javascript:` URI, a JavaScript action, a Launch action, a `file:` URI, a
+relative URI and a JavaScript open action produced no link and ran nothing.
+Regression tests show that an incomplete, altered or conflicting
+`pdfjs-dist` stops the build. Details are in [PDF viewer integration](pdf-viewer-integration.md).
+
+### Consequences
+
+- The deployed playground grows from about 1.70 MB to about 5.34 MB, mostly
+  the worker (1.27 MB) and CMaps (1.17 MB). The main chunk grows by about
+  3 KB; the 653 KB viewer chunk loads only with the viewer.
+- Licence notices of PDF.js and its runtime data are copied from the installed
+  package at build time; see [PDF viewer notices](#pdf-viewer-notices) in
+  PD-011.
+- Rendering of PDFs with non-embedded fonts other than Symbol and
+  ZapfDingbats depends on fonts installed on the reader's system, and differs
+  between machines.
+- A runtime file lost from a deployment is not reported in the viewer: the
+  affected image or text is missing, and only a console warning appears.
+- Relative URIs in PDF links are dropped.
+- The text layer is suitable for selection, not as evidence text: formula and
+  table structure is lost. Evidence extraction stays with the Python pipeline
+  (PD-001 to PD-004).
+- JBIG2 images, Firefox, Safari and high-density displays are not verified.
+- Every update of React-PDF or PDF.js requires the dependency audit listed in
+  PD-011.
+
+### Revisit when
+
+Revisit when the Reading workspace is designed, when the production frontend
+architecture is chosen, before the first public deployment, when React-PDF or
+PDF.js changes major version, or if scripting, forms, password entry or
+Liberation Sans become necessary.

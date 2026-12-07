@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, searchForWorkspaceRoot } from 'vite'
+import { pdfjsRuntimeAssets } from './vite/pdfjsRuntimeAssets.ts'
 
 // GitHub Pages serves a project site under "/<repository>/".
 // Set PLAYGROUND_BASE (for example "/FREDL/") when building for Pages;
@@ -16,11 +17,15 @@ const mascotDirectory = fileURLToPath(new URL('../assets/brand/mascot', import.m
 
 export default defineConfig({
   base,
-  plugins: [react()],
+  // pdfjsRuntimeAssets serves the PDF.js character maps, fonts, decoders and
+  // colour profile locally, with their licences; see vite/pdfjsRuntimeAssets.ts.
+  plugins: [react(), pdfjsRuntimeAssets()],
   build: {
     // Generate the licences of bundled npm dependencies on every build.
     // The licences of the upstream fonts and of the injected Rolldown runtime
-    // are kept as files in public/licenses/.
+    // are kept as files in public/licenses/. The PDF.js worker and runtime
+    // assets are not bundled code; their licences are emitted by
+    // pdfjsRuntimeAssets into licenses/pdfjs-dist/.
     license: { fileName: 'licenses/third-party-code.md' },
   },
   server: {

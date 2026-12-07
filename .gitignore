@@ -22,3 +22,9 @@ models/
 # Visual playground (Node.js) dependencies and build output
 playground/node_modules/
 playground/dist/
+
+# PDF viewer verification: its own dependencies and generated fixtures,
+# builds, reports and screenshots
+playground/verification/pdf-viewer/node_modules/
+playground/verification/pdf-viewer/.venv/
+playground/verification/pdf-viewer/out/
