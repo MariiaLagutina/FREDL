@@ -261,7 +261,10 @@ run their action.
 Cancel or Escape closes a dialog and keeps the draft in its card. The compact
 and expanded editors of a card share one draft, so text moves between them
 verbatim. A saved record appears in its list only after it has been stored;
-the draft is then cleared.
+the draft is then cleared. If saving fails, the dialog stays open with the
+draft and the error. When a dialog closes (Cancel, Escape or a save), focus
+returns to the control that opened it: the expand button, the compact editor
+after Enter, or the save button after a failed save from the card.
 
 The same dialogs, titled "Edit question" and "Edit thought" with a "Save
 changes" button, edit a saved record (see "Saved-record card actions"). An
@@ -445,7 +448,3 @@ was removed; the page shows no other synthetic records.
   page header does not wrap, which holds in the three-column layout.
 - On wide, tall screens the cards stop at 440px, which leaves a large margin
   below them (209px at 2560 × 1440).
-- **Dialog focus restoration.** When the "New question" or "New thought"
-  dialog of Quick capture closes (Escape, Cancel or save), keyboard focus is
-  not returned to the control that opened it; it moves to the page itself
-  (`<body>`). The edit and delete dialogs of saved records do return focus.

@@ -46,6 +46,9 @@ const VOICE_UNAVAILABLE = 'Voice capture is not available yet'
  * workflow. The compact and expanded editors share the draft, so text moves
  * between them verbatim and is kept until it is saved. On a failure the
  * draft is kept and the error is shown in the expanded editor.
+ *
+ * When the expanded editor closes (Escape, Cancel or a save), focus returns
+ * to the control that opened it, as for the saved-record dialogs in App.
  */
 function useCaptureDraft<D>(empty: D, save: (draft: D) => { ok: true } | { ok: false; message: string }) {
   const [draft, setDraft] = useState<D>(empty)
@@ -59,11 +62,29 @@ function useCaptureDraft<D>(empty: D, save: (draft: D) => { ok: true } | { ok: f
     submittingRef.current = false
   }, [draft])
 
+  // The control that opened the expanded editor. While the modal dialog is
+  // open the rest of the page is inert, so focus is restored once it closes.
+  const openerRef = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!editorOpen && openerRef.current !== null) {
+      openerRef.current.focus()
+      openerRef.current = null
+    }
+  }, [editorOpen])
+
+  const open = (opener: HTMLElement) => {
+    if (!editorOpen) {
+      openerRef.current = opener
+      setEditorOpen(true)
+    }
+  }
+
   const update = (field: keyof D, value: string) => {
     setDraft((current) => ({ ...current, [field]: value }))
   }
 
-  const submit = () => {
+  /** `opener` is the compact save control; omitted when saving from the editor. */
+  const submit = (opener?: HTMLElement) => {
     if (submittingRef.current) {
       return
     }
@@ -78,7 +99,9 @@ function useCaptureDraft<D>(empty: D, save: (draft: D) => { ok: true } | { ok: f
     // The draft is unchanged, so a retry is allowed straight away.
     submittingRef.current = false
     setError(result.message)
-    setEditorOpen(true)
+    if (opener !== undefined) {
+      open(opener)
+    }
   }
 
   const close = () => {
@@ -86,7 +109,7 @@ function useCaptureDraft<D>(empty: D, save: (draft: D) => { ok: true } | { ok: f
     setError(null)
   }
 
-  return { draft, error, editorOpen, update, submit, open: () => setEditorOpen(true), close }
+  return { draft, error, editorOpen, update, submit, open, close }
 }
 
 /** Quick capture column: New question and Quick thought. */
@@ -158,7 +181,7 @@ export function QuickCapture({
               disabled={!questionCaptureAvailable}
               expandLabel="Continue in the expanded question editor"
               onChange={(value) => question.update('questionText', value)}
-              onExpand={() => questionCaptureAvailable && question.open()}
+              onExpand={(opener) => questionCaptureAvailable && question.open(opener)}
               // Enter asks for more room: continue in the expanded editor.
               expandOnEnter
             />
@@ -186,7 +209,7 @@ export function QuickCapture({
               disabled={!thoughtCaptureAvailable}
               expandLabel="Continue in the expanded thought editor"
               onChange={(value) => thought.update('text', value)}
-              onExpand={() => thoughtCaptureAvailable && thought.open()}
+              onExpand={(opener) => thoughtCaptureAvailable && thought.open(opener)}
             />
 
             <ActionRow
@@ -206,7 +229,7 @@ export function QuickCapture({
           draft={question.draft}
           error={question.error}
           onChange={question.update}
-          onSave={question.submit}
+          onSave={() => question.submit()}
           onClose={question.close}
         />
       )}
@@ -218,7 +241,7 @@ export function QuickCapture({
           draft={thought.draft}
           error={thought.error}
           onChange={thought.update}
-          onSave={thought.submit}
+          onSave={() => thought.submit()}
           onClose={thought.close}
         />
       )}
@@ -233,7 +256,8 @@ interface CompactEditorProps {
   disabled: boolean
   expandLabel: string
   onChange: (value: string) => void
-  onExpand: () => void
+  /** `opener` is the control that asked for the expanded editor. */
+  onExpand: (opener: HTMLElement) => void
   expandOnEnter?: boolean
 }
 
@@ -259,7 +283,7 @@ function CompactEditor({
         onKeyDown={(event) => {
           if (expandOnEnter && event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault()
-            onExpand()
+            onExpand(event.currentTarget)
           }
         }}
       />
@@ -269,7 +293,7 @@ function CompactEditor({
         aria-label={expandLabel}
         title={expandLabel}
         disabled={disabled}
-        onClick={onExpand}
+        onClick={(event) => onExpand(event.currentTarget)}
       >
         <ExpandIcon />
       </button>
@@ -281,7 +305,8 @@ interface ActionRowProps {
   voiceLabel: string
   saveLabel: string
   saveEnabled: boolean
-  onSave: () => void
+  /** `opener` is the save control; a failed save opens the expanded editor. */
+  onSave: (opener: HTMLElement) => void
 }
 
 /** Microphone and save controls, centred as one compact group. */
@@ -310,7 +335,7 @@ function ActionButton({
 }: {
   label: string
   enabled: boolean
-  onClick: () => void
+  onClick: (opener: HTMLElement) => void
   children: ReactNode
 }) {
   return (
@@ -320,9 +345,9 @@ function ActionButton({
       aria-label={label}
       aria-disabled={enabled ? undefined : 'true'}
       title={label}
-      onClick={() => {
+      onClick={(event) => {
         if (enabled) {
-          onClick()
+          onClick(event.currentTarget)
         }
       }}
     >
