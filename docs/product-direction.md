@@ -147,7 +147,9 @@ questions to bring back. How that selection works is an open design question.
 
 ## Thought of the Day
 
-*Product concept; not implemented and not part of the manual prototype.*
+*Product concept; not implemented and not part of the manual prototype. The
+visual playground shows one labelled synthetic example of how it may look; it
+is not chosen from the reader's thoughts.*
 
 Thought of the Day offers one of the reader's own earlier thoughts as an
 opportunity for spontaneous reflection, not an obligation to return. It is a
@@ -168,6 +170,26 @@ them.
 - A thought that is not opened is not evidence of lost interest.
 
 How a thought is chosen is an open design question.
+
+## Desktop and mobile
+
+*Direction only; no mobile interface is implemented or planned in detail.*
+
+The desktop remains FREDL's primary environment. Retrieving scientific and
+technical literature, reading PDFs and comparing sources, and deeper research
+work need the space and attention of a desktop workspace.
+
+A future mobile experience is intended as a separate, capture-oriented
+interface, not a responsive reproduction of the desktop reading workspace. Its
+purpose is to catch what arises away from the desk:
+
+- capturing questions;
+- capturing thoughts;
+- later, voice input for both.
+
+Captured records would then be available for deeper work on the desktop. That
+requires cross-device synchronisation, which is future work: the current
+playground keeps records only in one browser profile.
 
 ## Current validation boundary
 
