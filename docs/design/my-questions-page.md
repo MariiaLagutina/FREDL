@@ -363,6 +363,27 @@ overlaps it.
 - The 120ms colour transition runs only when the user has not requested
   reduced motion. There are no animations.
 
+## Hiding the navigation sidebar
+
+*Founder decision, 8 December 2026; implemented in the playground.*
+
+- The global navigation sidebar can be hidden and shown in every section.
+  There is one sidebar and one preference: the choice applies to all
+  sections, is kept while switching between them, and is remembered after a
+  reload under the display-preference key
+  `fredl.navigation.sidebar-collapsed`.
+- The control is the one from Reading (`SidebarToggle`): a 32px button with
+  the sidebar icon, white background and Warm Stone border, labelled
+  "Hide navigation sidebar" / "Show navigation sidebar", with
+  `aria-expanded` and `aria-controls` pointing at the sidebar.
+- Every workspace places it immediately before its heading, 10px from it
+  and centred on the heading line: Reading in its top bar, as before, and
+  My questions and My library in their heading rows. It stays in place
+  while the sidebar is hidden, so keyboard focus stays on it.
+- While the sidebar is hidden, the content starts at the left page margin.
+  In My questions the zone gaps are computed as if the sidebar were 0px
+  wide.
+
 The navigation lists My library, Search, Reading, My questions, Return later,
 Archive and Reading stats. Only "My questions" exists. "Search" is reserved
 for a future workspace for retrieving English-language scientific literature;

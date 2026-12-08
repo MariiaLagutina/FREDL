@@ -101,7 +101,9 @@ The Reading workspace preserves the established FREDL design system
   `FREDL_mascot_v1.png` in the brand lockup, `FREDL` wordmark, and paw-print
   navigation, kept geometrically identical across all sections so switching
   between **My questions** and **Reading** causes no layout shift. The sidebar
-  can be collapsed on Reading and re-opened from the top bar.
+  can be collapsed on Reading and re-opened from the top bar; the same
+  remembered preference hides it in every section (see
+  [my-questions-page.md](my-questions-page.md#hiding-the-navigation-sidebar)).
 - **Main surface:** Warm Ivory (`#faf6ec`) background, Oxford Blue (`#163b60`)
   primary ink, Deep Mineral Green (`#215f55`) and Sage Accent (`#528278`)
   controls, Libre Baskerville / Lora / Inter typography.

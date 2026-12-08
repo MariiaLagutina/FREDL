@@ -1,5 +1,5 @@
-// Main navigation of the playground. "My questions" and "Reading" are active
-// sections; the other entries are reserved placeholders. "Search" is reserved
+// Main navigation of the playground. "My library", "Reading" and "My questions"
+// are active sections; the other entries are reserved placeholders. "Search" is reserved
 // for a future workspace for retrieving English-language scientific literature;
 // it is not connected to any retrieval and shows no results.
 
@@ -17,6 +17,6 @@ export type NavigationItem = (typeof NAVIGATION)[number]
 
 export const DEFAULT_SECTION: NavigationItem = 'My questions'
 
-export function isImplementedSection(item: NavigationItem): item is 'Reading' | 'My questions' {
-  return item === 'Reading' || item === 'My questions'
+export function isImplementedSection(item: NavigationItem): item is 'My library' | 'Reading' | 'My questions' {
+  return item === 'My library' || item === 'Reading' || item === 'My questions'
 }
