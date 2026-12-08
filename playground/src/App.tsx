@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import mascotUrl from '../../assets/brand/mascot/FREDL_mascot_v1.png'
 import { QuestionEditorDialog, ThoughtEditorDialog } from './editors.tsx'
+import { PawPrint } from './icons.tsx'
+import { LibraryWorkspace } from './library/LibraryWorkspace.tsx'
 import {
   browserCaptureEnvironment,
   loadCollection,
@@ -188,6 +190,7 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
   }
 
   const isReading = activeSection === 'Reading'
+  const isLibrary = activeSection === 'My library'
   const hideSidebar = isReading && sidebarCollapsed
 
   return (
@@ -243,7 +246,7 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
         </nav>
       )}
 
-      <main className={isReading ? 'main main--reading' : 'main'}>
+      <main className={isReading ? 'main main--reading' : isLibrary ? 'main main--library' : 'main'}>
         {hasVisitedReading && (
           <div className="reading-host" hidden={!isReading}>
             <Suspense fallback={<p className="reading-loading">Loading Reading workspace…</p>}>
@@ -256,7 +259,8 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
             </Suspense>
           </div>
         )}
-        {!isReading && (
+        {isLibrary && <LibraryWorkspace />}
+        {!isReading && !isLibrary && (
           <>
             <header className="page-header">
               <h1 className="page-heading">My questions</h1>
@@ -356,18 +360,5 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
         )}
       </main>
     </div>
-  )
-}
-
-/** Owner-supplied paw-print geometry (FE-CORE.5); decorative only. */
-function PawPrint({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 40 40" fill="#215F55" aria-hidden="true" focusable="false">
-      <ellipse cx="7.5" cy="15" rx="4" ry="5.6" transform="rotate(-24 7.5 15)" />
-      <ellipse cx="15.3" cy="8.5" rx="4.3" ry="6" />
-      <ellipse cx="25" cy="8.5" rx="4.3" ry="6" />
-      <ellipse cx="33" cy="15" rx="4" ry="5.6" transform="rotate(24 33 15)" />
-      <path d="M20 17 C14 17 13 23 8 27 C1 36 13 39 20 34 C27 39 39 36 32 27 C27 23 26 17 20 17Z" />
-    </svg>
   )
 }

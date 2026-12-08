@@ -6,8 +6,8 @@ describe('navigation', () => {
     expect(DEFAULT_SECTION).toBe('My questions')
   })
 
-  it('marks only My questions and Reading as implemented sections', () => {
+  it('marks only My library, Reading and My questions as implemented sections', () => {
     const implemented = NAVIGATION.filter((item) => isImplementedSection(item))
-    expect(implemented).toEqual(['Reading', 'My questions'])
+    expect(implemented).toEqual(['My library', 'Reading', 'My questions'])
   })
 })

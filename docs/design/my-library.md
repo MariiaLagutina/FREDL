@@ -3,20 +3,22 @@
 ## Status
 
 This document specifies the **My library** section and its local backend
-persistence (**ML.0**). It is a specification only; **My library** is not yet
-implemented.
+persistence (**ML.0**). ML.1 (local storage and API) is implemented. ML.2.1
+adds the visual interface in the playground; it shows an empty library, or a
+labelled synthetic fixture preview, until ML.2.2 connects it to the API.
 
 As with the rest of the visual playground
 ([PD-011](../product-decisions.md#pd-011-prototype-and-playground-status)),
-the existing `My library` entry in `playground/src/navigation.ts` is an
-inactive placeholder until ML.2 is implemented.
+the playground interface is not evidence that import, folders, or Reading
+integration exist.
 
 | Area | Current State |
 | --- | --- |
 | Reading workspace (`RW.0–2`) | Implemented in `playground/src/reading/`. Opens a browser-selected `File` via a temporary `Open PDF` control and stores `last_read_page` in `localStorage` under `name:size`. |
 | PDF ingestion & retrieval utilities | Implemented and tested in `src/ingestion/pdf/` and `src/evaluation/pdf/`. Not connected to the FastAPI server or the frontend. |
-| HTTP API (`src/api/app.py`) | Implemented for text/code BM25 `/search` and `/answer` over `data/raw` and `data/processed/bm25-index.json`. No library, upload, or PDF endpoints exist. |
-| My library persistence, API & UI | Not implemented. Specified in this document for ML.1–ML.6. |
+| HTTP API (`src/api/app.py`) | Implemented for text/code BM25 `/search` and `/answer` over `data/raw` and `data/processed/bm25-index.json`, and for the ML.1 `/library/*` endpoints (`src/api/library.py`). |
+| My library persistence & API (ML.1) | Implemented in `src/library/` and `src/api/library.py`; not connected to the frontend. |
+| My library interface (ML.2.1) | Visual foundation in `playground/src/library/` with a labelled synthetic fixture preview (`?library-fixtures`); not connected to `/library/*`. |
 
 ---
 
@@ -79,9 +81,71 @@ Document covers follow separate strategies depending on `document_kind`:
 - **Other documents:**
   - Use a neutral generated card by default, with optional selection of a PDF
     page or custom cover image.
-- **Views:**
-  - Support both **Bookshelf** (cover-focused grid) and **List** (compact
-    metadata rows) views.
+- **Bookshelf (founder decision, 7 December 2026):**
+  - The library has one presentation: the bookshelf. There is no
+    Bookshelf/List switch and no list view; users browse only by moving
+    through the shelf.
+  - At desktop widths (from 1280px, verified at 1920 × 1080 and 1440 × 900)
+    the shelf shows five documents in the upper row and three in the lower
+    row. This asymmetric composition leaves the lower-right area to Fredl.
+    Narrower windows show three above two.
+  - Sliding-window navigation: documents 1–8, then 2–9, then 3–10. Each wheel
+    gesture, arrow key, or Previous/Next step moves the window by exactly one
+    document, forwards or backwards, and stops at both ends of the
+    collection. Shelf slots, Fredl, and the library tools never move; only
+    documents pass through the slots.
+- **Paw-print cover indicators (founder decision):**
+  - Replace heart icons with FREDL paw-print indicators placed directly on
+    document covers while preserving the original document cover design.
+  - Exactly three visible states:
+    1. **Never opened:** one outlined paw.
+    2. **Previously opened:** two small filled paw prints resembling natural
+       tracks.
+    3. **Favourite:** one large filled paw, replacing the two smaller prints.
+  - Never display three paw prints simultaneously.
+  - All three states are drawn in Warm Walnut (`#79543B`), as the library
+    tool icons. On dark covers an ivory disc behind the indicator keeps the
+    contrast.
+  - Favourite status takes visual precedence over opening history; removing a
+    favourite restores the underlying opening-history indicator.
+- **Permanent Fredl composition (founder decision):**
+  - Fredl (`assets/brand/illustrations/library-retriever-desk.webp`, an
+    optimised WebP with transparency converted from the founder's artwork
+    with the extended wooden desk; the original PNG is kept unchanged) is
+    large and close to the books, permanently anchored to the lower-right
+    corner of the workspace, independent of browsing, and in the same
+    position in empty and populated libraries.
+  - Fredl keeps the visual scale and horizontal position of the approved
+    composition. The artwork sits high enough for the stack of books and the
+    notebook on the desk to be fully visible, and is placed so that no
+    document, caption, or tool overlaps it; in windows too short for both
+    (such as 1024 × 768) avoiding overlap takes precedence and the desk is
+    cropped by the window edge, never shown with a cut edge.
+  - The illustration merges directly into Warm Ivory (`#FAF6EC`) with no
+    border, frame, background panel, shadow, padding, or rounded corners.
+    The only treatment is the founder-approved dissolve of the long left end
+    of the desk into Ivory, starting at the stack of books; the armchair, the
+    dog, and the books are not masked.
+- **Library tools (founder decision):**
+  - Five compact square tool buttons with prominent outlined icons in Warm
+    Walnut (`#79543B`), 102px square with 12px gaps: a 2 × 2 block —
+    **My folders**, **Sort**, **Notes**, **Add books** — whose top is level
+    with the page heading row, and a fifth tile, **Add articles**, below the
+    left column, nearer the centre of the screen.
+  - The only horizontal divider, under the automatic views, ends one page
+    margin before the tools, so the space on both sides of the tool block is
+    equal. Shelf browsing (range and Previous/Next) sits at the right of the
+    search row; there is no separate browsing row.
+  - **Add books** (books) and **Add articles** (research papers and other
+    PDFs) are the only import entry points; there is no separate
+    **Add documents** button. **My folders** appears only as a tile, not as
+    a strip under the views. The tools are placeholders until their
+    behaviour is implemented (import in ML.2.2, folders in ML.4).
+- **Empty library:** the same Fredl composition and tools, with welcome text
+  placed directly on Warm Ivory, without a coloured container. The heading
+  and description are centred, with centred text, in the free content area:
+  below the views, left of Fredl's armchair and above the desk's stack of
+  books, not in the whole viewport.
 
 ### Document Management
 
@@ -370,8 +434,8 @@ PDFs, missing documents, or invalid page bounds (`1..page_count`).
      metadata read/update, PDF streaming, and `last_read_page` persistence.
    - Backend unit and API tests pass; existing CLI/eval tests unaffected.
 2. **ML.2 — Functional My library UI and Reading integration**
-   - `My library` active in `playground/` navigation with Bookshelf and List
-     views, automatic views (`All`, `Books`, `Research papers`, `Other`,
+   - `My library` active in `playground/` navigation with the bookshelf
+     (ML.2.1), automatic views (`All`, `Books`, `Research papers`, `Other`,
      `Favourites`, `Recently opened`), search, favourite toggle, and generated
      neutral/thematic paper cover templates.
    - Clicking a document opens it in `ReadingWorkspace` via `document_id`,

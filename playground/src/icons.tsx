@@ -192,3 +192,105 @@ export function ReturnLaterIcon() {
     </LineIcon>
   )
 }
+
+/**
+ * Owner-supplied paw-print geometry (FE-CORE.5); decorative only. Shared by
+ * the navigation indicator and the My library cover indicators. `outline`
+ * draws the same shape as a stroke.
+ */
+export function PawPrint({
+  className,
+  color = '#215F55',
+  outline = false,
+}: {
+  className?: string
+  color?: string
+  outline?: boolean
+}) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 40 40"
+      fill={outline ? 'none' : color}
+      stroke={outline ? color : 'none'}
+      strokeWidth={outline ? 2.4 : undefined}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <ellipse cx="7.5" cy="15" rx="4" ry="5.6" transform="rotate(-24 7.5 15)" />
+      <ellipse cx="15.3" cy="8.5" rx="4.3" ry="6" />
+      <ellipse cx="25" cy="8.5" rx="4.3" ry="6" />
+      <ellipse cx="33" cy="15" rx="4" ry="5.6" transform="rotate(24 33 15)" />
+      <path d="M20 17 C14 17 13 23 8 27 C1 36 13 39 20 34 C27 39 39 36 32 27 C27 23 26 17 20 17Z" />
+    </svg>
+  )
+}
+
+export function SearchIcon() {
+  return (
+    <LineIcon size={18}>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="M15.5 15.5L20.5 20.5" />
+    </LineIcon>
+  )
+}
+
+export function FolderIcon({ size = 17 }: { size?: number }) {
+  return (
+    <LineIcon size={size}>
+      <path d="M3.5 7.25a1.75 1.75 0 0 1 1.75-1.75h4.1l2 2.25h7.4a1.75 1.75 0 0 1 1.75 1.75v8.25a1.75 1.75 0 0 1-1.75 1.75H5.25a1.75 1.75 0 0 1-1.75-1.75z" />
+      <path d="M3.5 10h17" />
+    </LineIcon>
+  )
+}
+
+export function SortIcon({ size = 17 }: { size?: number }) {
+  return (
+    <LineIcon size={size}>
+      <path d="M8 4v16M4.5 7.5L8 4l3.5 3.5" />
+      <path d="M16 20V4M12.5 16.5L16 20l3.5-3.5" />
+    </LineIcon>
+  )
+}
+
+/** A notepad with a pencil: personal library notes. */
+export function NotesIcon({ size = 17 }: { size?: number }) {
+  return (
+    <LineIcon size={size}>
+      <path d="M13 4.5H6a2 2 0 0 0-2 2v11.5a2 2 0 0 0 2 2h11.5a2 2 0 0 0 2-2V11" />
+      <path d="M7.5 15.5h5M7.5 12h3" />
+      <path d="M17.6 3.9a1.6 1.6 0 0 1 2.3 2.3l-6.6 6.6-3 .7.7-3z" />
+    </LineIcon>
+  )
+}
+
+/** An open book with a plus sign: add books to the library. */
+export function AddBookIcon({ size = 17 }: { size?: number }) {
+  return (
+    <LineIcon size={size}>
+      <path d="M12 7.5c-1.8-1.6-4.6-2.3-8-2v12.5c3.4-.3 6.2.4 8 2 1.8-1.6 4.6-2.3 8-2V11" />
+      <path d="M12 7.5V20" />
+      <path d="M18 2.75v5.5M15.25 5.5h5.5" />
+    </LineIcon>
+  )
+}
+
+/** A page with a plus sign: add articles to the library. */
+export function AddArticleIcon({ size = 17 }: { size?: number }) {
+  return (
+    <LineIcon size={size}>
+      <path d="M13 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h5" />
+      <path d="M13 3.5l5 5V12M13 3.5v5h5" />
+      <path d="M17.5 14.5v6M14.5 17.5h6" />
+    </LineIcon>
+  )
+}
+
+export function DocumentIcon({ size = 14 }: { size?: number }) {
+  return (
+    <LineIcon size={size}>
+      <path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z" />
+      <path d="M14 3.5v5h5M8.5 13h7M8.5 16.5h5" />
+    </LineIcon>
+  )
+}
