@@ -42,6 +42,16 @@
   /* Fixed tile size, as approved (half of the former 216px header, less the gap). */
   --tool-size: 102px;
   --tools-width: calc(2 * var(--tool-size) + var(--tool-gap));
+  /*
+   * The tools sit this much left of the page margin, nearer the shelf: up to
+   * 32px, and only as far as the upper row leaves a column gap and 16px
+   * before them. Fredl's placement still uses the tools' approved position.
+   */
+  --tools-shift: clamp(
+    0px,
+    100vw - var(--library-pad-x) - var(--tools-width) - var(--library-column-gap) - var(--upper-row-limit) - 16px,
+    32px
+  );
 
   /* Bookshelf composition, mirrored in LibraryWorkspace.tsx (useShelfLayout). */
   --shelf-upper: 3;
@@ -78,6 +88,17 @@
   --approved-upper-row-bottom: calc(
     var(--collection-top) + var(--approved-header-offset) + var(--approved-cover-width) / 0.75 +
       var(--caption-height)
+  );
+
+  /*
+   * Right edges the upper and lower rows may reach, from the viewport's left
+   * edge: those of the approved five-above-three (or three-above-two)
+   * composition with the navigation shown. They keep the area around Fredl
+   * clear; useShelfLayout fits as many slots as reach them.
+   */
+  --upper-row-limit: calc(
+    var(--sidebar-width) + var(--library-pad-x) + var(--shelf-upper) * var(--cover-width) +
+      (var(--shelf-upper) - 1) * var(--shelf-gap-x)
   );
 
   --lower-row-bottom: calc(
@@ -162,8 +183,16 @@
     minmax(0, 1fr);
   column-gap: var(--library-column-gap);
   height: 100%;
-  padding: var(--library-pad-top) var(--library-pad-x) var(--library-pad-bottom);
+  padding: var(--library-pad-top) calc(var(--library-pad-x) + var(--tools-shift)) var(--library-pad-bottom)
+    var(--library-pad-x);
 }
+
+/*
+ * Hidden navigation: the content starts at the left of the window. All
+ * geometry above stays that of the shown sidebar (--sidebar-width), so
+ * covers, Fredl and the tools keep their size and place; the shelf gains
+ * slots on the left (see useShelfLayout).
+ */
 
 @media (min-width: 1280px) {
   .library {
@@ -194,6 +223,14 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+}
+
+/* The navigation toggle immediately before the heading, as in Reading. */
+.library__heading-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .library__title {
@@ -330,6 +367,46 @@
   opacity: 0.35;
 }
 
+/* Holds the SVG colour filter of the illustration; takes no space. */
+.library__filter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* Invisible: lets useShelfLayout read the shelf geometry in pixels. */
+.shelf-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.shelf-probe > span {
+  display: block;
+  height: 0;
+}
+
+.shelf-probe__cover {
+  width: var(--cover-width);
+}
+
+.shelf-probe__gap {
+  width: var(--shelf-gap-x);
+}
+
+.shelf-probe__upper {
+  width: var(--upper-row-limit);
+}
+
+.shelf-probe__lower {
+  width: var(--lower-row-right);
+}
+
 /* Library tools (2 × 2) */
 
 .library-tools {
@@ -458,8 +535,8 @@
   justify-content: center;
   padding-right: max(
     0px,
-    0.45 * var(--fredl-width) + 24px - var(--fredl-bleed-right) - var(--library-pad-x) - var(--tools-width) -
-      var(--library-column-gap)
+    0.45 * var(--fredl-width) + 24px - var(--fredl-bleed-right) - var(--library-pad-x) - var(--tools-shift) -
+      var(--tools-width) - var(--library-column-gap)
   );
   padding-bottom: max(
     0px,
@@ -506,6 +583,14 @@
   width: var(--fredl-width);
   height: var(--fredl-height);
   pointer-events: none;
+  /*
+   * Founder-chosen colour adjustment (8 December 2026), so the illustration
+   * matches the Reading illustration: saturation 70%, brightness 105%,
+   * contrast 94%, warmth 8 (the SVG filter #library-illustration-tone in
+   * LibraryWorkspace.tsx), no hue rotation. The image file is unchanged;
+   * filters leave its transparency as it is.
+   */
+  filter: url(#library-illustration-tone) saturate(70%) brightness(105%) contrast(94%);
   --fredl-desk-fade: linear-gradient(
     to right,
     transparent 0%,

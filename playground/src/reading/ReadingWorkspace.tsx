@@ -27,7 +27,6 @@ import {
   PositionIcon,
   QuestionMarkIcon,
   ReturnLaterIcon,
-  SidebarIcon,
   ThoughtIcon,
   ZoomInIcon,
   ZoomOutIcon,
@@ -58,6 +57,7 @@ import {
   type StageSize,
   type ZoomMode,
 } from './readingLayoutModel.ts'
+import { SidebarToggle } from '../SidebarToggle.tsx'
 import './readingWorkspace.css'
 
 interface ReadingWorkspaceProps {
@@ -461,17 +461,12 @@ export default function ReadingWorkspace({
 
       <header className="reading-topbar">
         <div className="reading-topbar__left">
-          <button
-            type="button"
+          <SidebarToggle
             className="reading-icon-btn"
-            aria-expanded={!sidebarCollapsed}
-            aria-controls={sidebarId}
-            aria-label={sidebarCollapsed ? 'Show navigation sidebar' : 'Hide navigation sidebar'}
-            title={sidebarCollapsed ? 'Show navigation' : 'Hide navigation'}
-            onClick={onToggleSidebar}
-          >
-            <SidebarIcon />
-          </button>
+            collapsed={sidebarCollapsed}
+            sidebarId={sidebarId}
+            onToggle={onToggleSidebar}
+          />
           <h1 className="reading-title" title={opened !== null ? opened.file.name : 'Reading'}>
             {opened !== null ? opened.file.name : 'Reading'}
           </h1>

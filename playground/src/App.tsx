@@ -40,8 +40,10 @@ import {
 } from './navigation.ts'
 import type { KeyValueStorage, QuestionStore } from './persistence/localQuestionStore.ts'
 import type { ThoughtStore } from './persistence/localThoughtStore.ts'
+import { loadSidebarCollapsed, rememberSidebarCollapsed } from './navigationPreference.ts'
 import { QuickCapture } from './QuickCapture.tsx'
 import { DeleteRecordDialog, recordListStartId, recordMenuButtonId, SavedRecords } from './SavedRecords.tsx'
+import { SidebarToggle } from './SidebarToggle.tsx'
 import { THOUGHT_OF_THE_DAY } from './syntheticData.ts'
 
 const ReadingWorkspace = lazy(() => import('./reading/ReadingWorkspace.tsx'))
@@ -61,7 +63,13 @@ type EditState =
 export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps) {
   const [activeSection, setActiveSection] = useState<NavigationItem>(DEFAULT_SECTION)
   const [hasVisitedReading, setHasVisitedReading] = useState(false)
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  // One sidebar preference for every section, remembered across reloads.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => loadSidebarCollapsed(preferenceStorage))
+  const toggleSidebar = () => {
+    const next = !sidebarCollapsed
+    setSidebarCollapsed(next)
+    rememberSidebarCollapsed(preferenceStorage, next)
+  }
   // Loaded once at start-up. Loading never writes to storage.
   const [questions, setQuestions] = useState<CollectionState>(() => loadCollection(questionStore))
   const [thoughts, setThoughts] = useState<ThoughtCollectionState>(() => loadThoughtCollection(thoughtStore))
@@ -191,7 +199,7 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
 
   const isReading = activeSection === 'Reading'
   const isLibrary = activeSection === 'My library'
-  const hideSidebar = isReading && sidebarCollapsed
+  const hideSidebar = sidebarCollapsed
 
   return (
     <div className={`app${hideSidebar ? ' app--sidebar-collapsed' : ''}`}>
@@ -254,15 +262,23 @@ export function App({ questionStore, thoughtStore, preferenceStorage }: AppProps
                 active={isReading}
                 sidebarCollapsed={sidebarCollapsed}
                 sidebarId="app-sidebar"
-                onToggleSidebar={() => setSidebarCollapsed((current) => !current)}
+                onToggleSidebar={toggleSidebar}
               />
             </Suspense>
           </div>
         )}
-        {isLibrary && <LibraryWorkspace />}
+        {isLibrary && (
+          <LibraryWorkspace sidebarCollapsed={sidebarCollapsed} sidebarId="app-sidebar" onToggleSidebar={toggleSidebar} />
+        )}
         {!isReading && !isLibrary && (
           <>
             <header className="page-header">
+              <SidebarToggle
+                className="sidebar-toggle"
+                collapsed={sidebarCollapsed}
+                sidebarId="app-sidebar"
+                onToggle={toggleSidebar}
+              />
               <h1 className="page-heading">My questions</h1>
             </header>
 

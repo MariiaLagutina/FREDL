@@ -99,6 +99,31 @@ body {
   grid-template-columns: minmax(0, 1fr);
 }
 
+/*
+ * Hide/show navigation, as in Reading: the same 32px button immediately
+ * before each workspace heading (Reading has it in its top bar). It stays
+ * in place when the sidebar is hidden, so keyboard focus stays on it.
+ */
+.sidebar-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--warm-stone);
+  border-radius: 7px;
+  background-color: var(--white);
+  color: var(--oxford-blue);
+  cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+  border-color: var(--sage-accent);
+  background-color: var(--soft-sage);
+}
+
 /* Sidebar */
 
 .sidebar {
@@ -327,6 +352,11 @@ body {
   padding: var(--space-xl) var(--zone-gap) var(--main-padding-bottom);
 }
 
+/* While the sidebar is hidden, My questions computes its gaps without it. */
+.app--sidebar-collapsed .main:not(.main--reading, .main--library) {
+  --sidebar-width: 0px;
+}
+
 .main--reading {
   display: flex;
   flex-direction: column;
@@ -354,6 +384,9 @@ body {
 .page-header {
   grid-column: 1;
   grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 0;
 }
 

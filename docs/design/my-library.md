@@ -94,6 +94,18 @@ Document covers follow separate strategies depending on `document_kind`:
     document, forwards or backwards, and stops at both ends of the
     collection. Shelf slots, Fredl, and the library tools never move; only
     documents pass through the slots.
+  - **Hidden navigation (founder decision, 8 December 2026):** when the
+    global navigation sidebar is hidden, the shelf starts at the left of the
+    window and gains whole slots in each row. Covers keep the size of the
+    approved composition and are never made smaller to add slots. Each row
+    still ends no further right than in the approved composition, so Fredl,
+    the tools and the asymmetric shelf around Fredl stay unchanged. The
+    capacity is measured from the rendered geometry (verified: 6 above 4 at
+    1920 × 1080 and 1440 × 900, 4 above 3 at 1024 × 768).
+  - Hiding or showing the navigation keeps the first visible document. If
+    the shelf gains slots at the end of the collection, the last slots stay
+    free; each backward step fills one. When the whole collection fits, it is
+    shown from the start.
 - **Paw-print cover indicators (founder decision):**
   - Replace heart icons with FREDL paw-print indicators placed directly on
     document covers while preserving the original document cover design.
@@ -108,6 +120,13 @@ Document covers follow separate strategies depending on `document_kind`:
     contrast.
   - Favourite status takes visual precedence over opening history; removing a
     favourite restores the underlying opening-history indicator.
+- **Illustration colour (founder decision, 8 December 2026):** so that the
+  library and Reading illustrations read as one series, the library
+  illustration is displayed with saturation 70%, brightness 105%, contrast
+  94%, warmth 8 (red × 1.0096, blue × 0.9904 in an SVG colour matrix) and no
+  hue rotation. This is a CSS filter; the image file is unchanged, and its
+  transparency, composition, size and position are unchanged. Maria chose
+  the values with a temporary development-only editor, since removed.
 - **Permanent Fredl composition (founder decision):**
   - Fredl (`assets/brand/illustrations/library-retriever-desk.webp`, an
     optimised WebP with transparency converted from the founder's artwork
@@ -132,15 +151,22 @@ Document covers follow separate strategies depending on `document_kind`:
     **My folders**, **Sort**, **Notes**, **Add books** — whose top is level
     with the page heading row, and a fifth tile, **Add articles**, below the
     left column, nearer the centre of the screen.
+  - The tool block sits up to 32px left of the page margin, nearer the
+    shelf (founder decision, 8 December 2026), and only as far as the upper
+    row keeps a column gap and 16px before it: 32px at 1920 × 1080, none at
+    1440 × 900 and 1024 × 768, where the shelf already reaches the tools'
+    column. Fredl's placement still uses the tools' approved position.
   - The only horizontal divider, under the automatic views, ends one page
-    margin before the tools, so the space on both sides of the tool block is
-    equal. Shelf browsing (range and Previous/Next) sits at the right of the
+    margin before the tools. Shelf browsing (range and Previous/Next) sits at the right of the
     search row; there is no separate browsing row.
   - **Add books** (books) and **Add articles** (research papers and other
     PDFs) are the only import entry points; there is no separate
     **Add documents** button. **My folders** appears only as a tile, not as
     a strip under the views. The tools are placeholders until their
     behaviour is implemented (import in ML.2.2, folders in ML.4).
+- **Navigation toggle:** the shared hide/show navigation button sits
+  immediately before the **My library** heading, as in Reading (see
+  [my-questions-page.md](my-questions-page.md#hiding-the-navigation-sidebar)).
 - **Empty library:** the same Fredl composition and tools, with welcome text
   placed directly on Warm Ivory, without a coloured container. The heading
   and description are centred, with centred text, in the free content area:

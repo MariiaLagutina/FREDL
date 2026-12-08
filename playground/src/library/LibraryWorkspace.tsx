@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type WheelEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject, type WheelEvent } from 'react'
 import libraryRetrieverUrl from '../../../assets/brand/illustrations/library-retriever-desk.webp'
 import {
   AddArticleIcon,
@@ -10,10 +10,10 @@ import {
   SearchIcon,
   SortIcon,
 } from '../icons.tsx'
+import { SidebarToggle } from '../SidebarToggle.tsx'
 import { DocumentCover } from './DocumentCover.tsx'
 import { fixturesRequested, selectFixtures, type FixtureDocument } from './libraryFixtures.ts'
 import {
-  clampShelfOffset,
   countByView,
   formatAuthors,
   formatShelfRange,
@@ -23,14 +23,20 @@ import {
   pawState,
   selectDocuments,
   shelfCapacity,
+  shelfLayoutFor,
   shelfWindow,
   stepShelfOffset,
+  visibleShelfStart,
   type LibraryView,
   type ShelfLayout,
 } from './libraryModel.ts'
 import './libraryWorkspace.css'
 
-/** Five books above three at desktop widths; three above two when narrower. */
+/**
+ * The approved composition with the navigation shown: five books above three
+ * at desktop widths, three above two when narrower. Used until the shelf is
+ * measured; the measured layout adds slots when the navigation is hidden.
+ */
 const WIDE_SHELF: ShelfLayout = { upper: 5, lower: 3 }
 const NARROW_SHELF: ShelfLayout = { upper: 3, lower: 2 }
 const WIDE_SHELF_QUERY = '(min-width: 1280px)'
@@ -42,9 +48,17 @@ const WHEEL_GESTURE_IDLE_MS = 220
 interface LibraryWorkspaceProps {
   /** Documents to show; defaults to the synthetic preview with `?library-fixtures`, otherwise none. */
   readonly documents?: readonly FixtureDocument[]
+  readonly sidebarCollapsed: boolean
+  readonly sidebarId: string
+  readonly onToggleSidebar: () => void
 }
 
-export function LibraryWorkspace({ documents: providedDocuments }: LibraryWorkspaceProps) {
+export function LibraryWorkspace({
+  documents: providedDocuments,
+  sidebarCollapsed,
+  sidebarId,
+  onToggleSidebar,
+}: LibraryWorkspaceProps) {
   const [fixturePreview] = useState(
     () => providedDocuments === undefined && fixturesRequested(window.location.search),
   )
@@ -53,12 +67,15 @@ export function LibraryWorkspace({ documents: providedDocuments }: LibraryWorksp
   const [view, setView] = useState<LibraryView>('all')
   const [query, setQuery] = useState('')
   const [offset, setOffset] = useState(0)
-  const shelfLayout = useShelfLayout()
+  const collectionRef = useRef<HTMLDivElement>(null)
+  const probeRef = useRef<HTMLDivElement>(null)
+  const shelfLayout = useShelfLayout(collectionRef, probeRef)
 
   const counts = countByView(documents)
   const visible = selectDocuments(documents, view, query)
   const capacity = shelfCapacity(shelfLayout)
-  const shelfOffset = clampShelfOffset(offset, visible.length, capacity)
+  // The offset is the first visible document; a change of capacity keeps it.
+  const shelfOffset = visibleShelfStart(offset, visible.length, capacity)
   const canGoBack = shelfOffset > 0
   const canGoForward = shelfOffset < maxShelfOffset(visible.length, capacity)
 
@@ -77,9 +94,17 @@ export function LibraryWorkspace({ documents: providedDocuments }: LibraryWorksp
   return (
     <div className="library">
       <div className="library__title-row">
-        <div className="library__title">
-          <h1 className="page-heading">My library</h1>
-          {fixturePreview && <span className="library__fixture-label">Fixture preview</span>}
+        <div className="library__heading-group">
+          <SidebarToggle
+            className="sidebar-toggle"
+            collapsed={sidebarCollapsed}
+            sidebarId={sidebarId}
+            onToggle={onToggleSidebar}
+          />
+          <div className="library__title">
+            <h1 className="page-heading">My library</h1>
+            {fixturePreview && <span className="library__fixture-label">Fixture preview</span>}
+          </div>
         </div>
       </div>
 
@@ -140,7 +165,18 @@ export function LibraryWorkspace({ documents: providedDocuments }: LibraryWorksp
 
       <LibraryTools />
 
-      <div className={`library__collection${documents.length === 0 ? ' library__collection--empty' : ''}`}>
+      {/* Measures the shelf geometry from the stylesheet (see useShelfLayout). */}
+      <div ref={probeRef} className="shelf-probe" aria-hidden="true">
+        <span className="shelf-probe__cover" />
+        <span className="shelf-probe__gap" />
+        <span className="shelf-probe__upper" />
+        <span className="shelf-probe__lower" />
+      </div>
+
+      <div
+        ref={collectionRef}
+        className={`library__collection${documents.length === 0 ? ' library__collection--empty' : ''}`}
+      >
         {documents.length === 0 ? (
           <EmptyLibrary />
         ) : visible.length === 0 ? (
@@ -156,6 +192,12 @@ export function LibraryWorkspace({ documents: providedDocuments }: LibraryWorksp
         )}
       </div>
 
+      {/* Warmth 8 of the chosen illustration colour (see .library__fredl): red × 1.0096, blue × 0.9904. */}
+      <svg className="library__filter-defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="library-illustration-tone" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="1.0096 0 0 0 0  0 1 0 0 0  0 0 0.9904 0 0  0 0 0 1 0" />
+        </filter>
+      </svg>
       {/* Permanent, decorative Fredl composition; never covered by documents. */}
       <img
         className="library__fredl"
@@ -169,15 +211,51 @@ export function LibraryWorkspace({ documents: providedDocuments }: LibraryWorksp
   )
 }
 
-function useShelfLayout(): ShelfLayout {
-  const [wide, setWide] = useState(() => window.matchMedia(WIDE_SHELF_QUERY).matches)
-  useEffect(() => {
-    const media = window.matchMedia(WIDE_SHELF_QUERY)
-    const update = () => setWide(media.matches)
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [])
-  return wide ? WIDE_SHELF : NARROW_SHELF
+/**
+ * Slots per row, from the shelf's left edge, the cover width and the right
+ * limits the stylesheet keeps clear for Fredl (.shelf-probe). The covers
+ * keep the size of the approved composition; when the navigation is hidden
+ * the shelf starts further left and gains whole slots.
+ */
+function useShelfLayout(
+  collection: RefObject<HTMLDivElement | null>,
+  probe: RefObject<HTMLDivElement | null>,
+): ShelfLayout {
+  const [layout, setLayout] = useState<ShelfLayout>(() =>
+    window.matchMedia(WIDE_SHELF_QUERY).matches ? WIDE_SHELF : NARROW_SHELF,
+  )
+  useLayoutEffect(() => {
+    const collectionElement = collection.current
+    const probeElement = probe.current
+    if (collectionElement === null || probeElement === null) {
+      return
+    }
+    const width = (part: string) =>
+      probeElement.querySelector(`.shelf-probe__${part}`)?.getBoundingClientRect().width ?? 0
+    const measure = () => {
+      const coverWidth = width('cover')
+      if (coverWidth <= 0) {
+        return
+      }
+      const next = shelfLayoutFor({
+        left: collectionElement.getBoundingClientRect().left,
+        coverWidth,
+        gap: width('gap'),
+        upperLimit: width('upper'),
+        lowerLimit: width('lower'),
+      })
+      setLayout((current) => (current.upper === next.upper && current.lower === next.lower ? current : next))
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    observer?.observe(collectionElement)
+    return () => {
+      window.removeEventListener('resize', measure)
+      observer?.disconnect()
+    }
+  }, [collection, probe])
+  return layout
 }
 
 const LIBRARY_TOOLS = [

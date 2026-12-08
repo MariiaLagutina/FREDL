@@ -133,13 +133,34 @@ export function clampShelfOffset(offset: number, total: number, capacity: number
   return Math.min(Math.max(0, offset), maxShelfOffset(total, capacity))
 }
 
-/** One navigation step; `direction` is +1 (forward) or -1 (backward). */
+/**
+ * The first visible position. When the shelf gains slots (a wider window or
+ * a collapsed navigation), the first visible document is kept even past the
+ * last full window, so the end of the shelf may show free slots; stepping
+ * back fills them one at a time. When the whole collection fits, it is shown
+ * from the start.
+ */
+export function visibleShelfStart(offset: number, total: number, capacity: number): number {
+  if (total <= capacity) {
+    return 0
+  }
+  return Math.min(Math.max(0, offset), total - 1)
+}
+
+/**
+ * One navigation step from the visible start; `direction` is +1 (forward)
+ * or -1 (backward). Forward stops at the last full window.
+ */
 export function stepShelfOffset(offset: number, direction: 1 | -1, total: number, capacity: number): number {
-  return clampShelfOffset(offset + direction, total, capacity)
+  const start = visibleShelfStart(offset, total, capacity)
+  if (direction === 1) {
+    return start < maxShelfOffset(total, capacity) ? start + 1 : start
+  }
+  return Math.max(0, start - 1)
 }
 
 export function shelfWindow<T>(items: readonly T[], offset: number, capacity: number): readonly T[] {
-  const start = clampShelfOffset(offset, items.length, capacity)
+  const start = visibleShelfStart(offset, items.length, capacity)
   return items.slice(start, start + capacity)
 }
 
@@ -148,9 +169,31 @@ export function formatShelfRange(offset: number, total: number, capacity: number
   if (total === 0) {
     return 'No documents'
   }
-  const start = clampShelfOffset(offset, total, capacity)
+  const start = visibleShelfStart(offset, total, capacity)
   const end = Math.min(total, start + capacity)
   return `${start + 1}–${end} of ${total}`
+}
+
+/** Measured shelf geometry, in CSS pixels from the viewport's left edge. */
+export interface ShelfGeometry {
+  /** Left edge of the first slot. */
+  readonly left: number
+  readonly coverWidth: number
+  readonly gap: number
+  /** Right edges the upper and lower rows may reach (kept clear for Fredl). */
+  readonly upperLimit: number
+  readonly lowerLimit: number
+}
+
+/**
+ * Slots per row: as many covers of the fixed width as fit between the left
+ * edge and each row's limit, never fewer than one. Covers are never made
+ * smaller to add slots.
+ */
+export function shelfLayoutFor(geometry: ShelfGeometry): ShelfLayout {
+  const { left, coverWidth, gap, upperLimit, lowerLimit } = geometry
+  const slots = (limit: number) => Math.max(1, Math.floor((limit - left + gap + 0.5) / (coverWidth + gap)))
+  return { upper: slots(upperLimit), lower: slots(lowerLimit) }
 }
 
 export function formatAuthors(authors: readonly string[]): string {

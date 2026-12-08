@@ -7,8 +7,10 @@ import {
   pawState,
   selectDocuments,
   shelfCapacity,
+  shelfLayoutFor,
   shelfWindow,
   stepShelfOffset,
+  visibleShelfStart,
   type LibraryDocument,
 } from './libraryModel.ts'
 
@@ -94,6 +96,42 @@ describe('bookshelf sliding window', () => {
     expect(shelfWindow(items.slice(0, 6), 3, capacity)).toEqual([1, 2, 3, 4, 5, 6])
     expect(formatShelfRange(0, 6, capacity)).toBe('1–6 of 6')
     expect(formatShelfRange(0, 0, capacity)).toBe('No documents')
+  })
+
+  it('keeps the first visible document when the shelf gains slots', () => {
+    const many = Array.from({ length: 22 }, (_, index) => index + 1)
+    // At the end of an eight-slot shelf (15–22), the shelf grows to ten slots.
+    expect(visibleShelfStart(14, 22, 10)).toBe(14)
+    expect(shelfWindow(many, 14, 10)).toEqual([15, 16, 17, 18, 19, 20, 21, 22])
+    expect(formatShelfRange(14, 22, 10)).toBe('15–22 of 22')
+    // Forward stays; backward fills the free slots one at a time.
+    expect(stepShelfOffset(14, 1, 22, 10)).toBe(14)
+    expect(stepShelfOffset(14, -1, 22, 10)).toBe(13)
+    // Back to eight slots, the same document is first again.
+    expect(shelfWindow(many, 14, 8)).toEqual([15, 16, 17, 18, 19, 20, 21, 22])
+    // When every document fits, the shelf shows them from the start.
+    expect(visibleShelfStart(3, 9, 10)).toBe(0)
+  })
+})
+
+describe('shelfLayoutFor', () => {
+  const approved = { left: 328, coverWidth: 207, gap: 28 }
+
+  it('fits the approved five above three exactly', () => {
+    const upperLimit = 328 + 5 * 207 + 4 * 28
+    const lowerLimit = 328 + 3 * 207 + 2 * 28
+    expect(shelfLayoutFor({ ...approved, upperLimit, lowerLimit })).toEqual({ upper: 5, lower: 3 })
+  })
+
+  it('adds whole slots of the same size when the left edge moves left', () => {
+    const upperLimit = 328 + 5 * 207 + 4 * 28
+    const lowerLimit = 328 + 3 * 207 + 2 * 28
+    expect(shelfLayoutFor({ ...approved, left: 64, upperLimit, lowerLimit })).toEqual({ upper: 6, lower: 4 })
+    expect(shelfLayoutFor({ ...approved, left: 64 - 300, upperLimit, lowerLimit })).toEqual({ upper: 7, lower: 5 })
+  })
+
+  it('keeps at least one slot per row', () => {
+    expect(shelfLayoutFor({ ...approved, upperLimit: 100, lowerLimit: 100 })).toEqual({ upper: 1, lower: 1 })
   })
 })
 
